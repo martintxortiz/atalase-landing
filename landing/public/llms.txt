@@ -20,5 +20,5 @@ Atalase builds software for engineering teams that test and fly aircraft and spa
 - Website: https://atalase.tech/
 - Praxis product page: https://atalase.tech/praxis
 - Logos product page: https://atalase.tech/logos
-- Documentation (in progress): https://atalase.tech/docs
+- Documentation of the Praxis device library for Python: https://atalase.tech/docs
 - Contact and source: https://github.com/martintxortiz

@@ -1,0 +1,112 @@
+---
+import type { MarkdownLayoutProps } from "astro";
+import Footer from "@/components/Footer.astro";
+import Header from "@/components/Header.astro";
+import Layout from "@/layouts/Layout.astro";
+import { buildDocsJsonLd } from "@/lib/seo";
+import { PRODUCTS, SITE_NAME } from "@/lib/site";
+
+type Props = MarkdownLayoutProps<{ title: string; description: string }>;
+
+const { frontmatter: { title, description }, headings } = Astro.props;
+const canonical = Astro.url.pathname.replace(/\.html$/, "");
+const sections = headings.filter(({ depth }) => depth === 2);
+---
+<Layout
+  title={`${title} | Praxis documentation | ${SITE_NAME}`}
+  description={description}
+  keywords={PRODUCTS.praxis.keywords}
+  canonical={canonical}
+  image="/praxis/opengraph-image.png"
+  imageAlt="Praxis rocket ground test software"
+  schema={buildDocsJsonLd(title, description, canonical)}
+>
+  <div class="bg-black text-white">
+    <Header />
+    <main class="mx-auto grid max-w-[112rem] grid-cols-[minmax(0,1fr)] gap-12 px-6 pt-32 pb-28 sm:px-10 lg:grid-cols-[14rem_minmax(0,46rem)] lg:gap-24 lg:pt-44 lg:pb-40">
+      <nav aria-label="On this page" class="order-2 lg:order-none lg:row-span-2 lg:row-start-1 lg:pt-3">
+        <ul class="grid grid-cols-2 gap-x-6 gap-y-3 text-sm text-neutral-400 lg:sticky lg:top-32 lg:grid-cols-1">
+          {sections.map(({ slug, text }) => (
+            <li><a href={`#${slug}`} class="transition-colors duration-150 hover:text-white">{text}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <h1 class="order-1 font-marcellus text-[clamp(2.5rem,5vw,4.5rem)] leading-[1.05] tracking-[-0.035em] text-balance lg:order-none lg:col-start-2 lg:row-start-1">{title}</h1>
+      <article class="docs order-3 lg:order-none lg:col-start-2"><slot /></article>
+    </main>
+    <Footer />
+  </div>
+</Layout>
+
+<style is:global>
+  .docs {
+    line-height: 1.7;
+    color: var(--color-neutral-300);
+
+    > :first-child { margin-top: 0; }
+
+    p, ul, ol, table, pre { margin-top: 1.25rem; }
+
+    /* Padding instead of a margin keeps a heading below the fixed header after a jump to it. */
+    h2 {
+      padding-top: 6rem;
+      font: 2.25rem/1.15 var(--font-marcellus-regular);
+      letter-spacing: -.03em;
+      color: white;
+    }
+
+    h3 {
+      padding-top: 3rem;
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: white;
+    }
+
+    ul { list-style: disc; }
+    ol { list-style: decimal; }
+    ul, ol { padding-left: 1.25rem; }
+    li + li { margin-top: .5rem; }
+    li::marker { color: var(--color-neutral-500); }
+
+    a {
+      color: white;
+      text-decoration: underline;
+      text-decoration-color: var(--color-neutral-500);
+      text-underline-offset: 4px;
+    }
+
+    a:hover { text-decoration-color: white; }
+
+    code {
+      font-family: var(--font-geist-mono);
+      font-size: .875em;
+    }
+
+    :not(pre) > code {
+      padding: .15em .4em;
+      background: #1c1c1c;
+      color: white;
+      overflow-wrap: anywhere;
+    }
+
+    pre {
+      padding: 1.25rem;
+      overflow-x: auto;
+      background-color: #141414 !important;
+    }
+
+    table { width: 100%; }
+
+    th, td {
+      padding: .75rem 1.5rem .75rem 0;
+      border-bottom: 1px solid #2a2a2a;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: 500;
+      color: white;
+    }
+  }
+</style>

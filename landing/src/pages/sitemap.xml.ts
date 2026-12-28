@@ -1,5 +1,5 @@
 import { absoluteUrl } from "@/lib/seo";
-import { PRODUCTS, SITE_LAST_MODIFIED, SITE_URL } from "@/lib/site";
+import { DOCS_URL, PRODUCTS, SITE_LAST_MODIFIED, SITE_URL } from "@/lib/site";
 
 const pages = [
   {
@@ -42,5 +42,11 @@ export function GET() {
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
 ${entries.join("\n")}
+<url>
+  <loc>${SITE_URL}${DOCS_URL}</loc>
+  <lastmod>2026-12-28T00:00:00.000Z</lastmod>
+  <changefreq>weekly</changefreq>
+  <priority>0.8</priority>
+</url>
 </urlset>`, { headers: { "Content-Type": "application/xml" } });
 }

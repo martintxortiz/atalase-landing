@@ -27,7 +27,8 @@ The build writes to `dist/`. The production server accepts `PORT` and `HOST`, de
 
 - The homepage lives in `src/pages/index.astro`. Its sections live in `src/components/`.
 - Product details and shared links live in `src/lib/site.ts`. The two product pages and the placeholder routes share `src/pages/[page].astro`.
-- Only the homepage and products are indexed. Update the page metadata and `src/pages/sitemap.xml.ts` when publishing a placeholder.
+- The documentation lives in `src/pages/docs.md`, with its layout in `src/layouts/Docs.astro`. Its level 2 headings become the links beside the page. Update it when the device library in the Praxis repository changes.
+- Only the homepage, the products and the documentation are indexed. Update the page metadata and `src/pages/sitemap.xml.ts` when publishing a placeholder.
 - Put downloadable assets in `public/` and responsive screenshots in `src/assets/`. The social preview cards are static PNGs under `public/`, `public/praxis/`, and `public/logos/`.
 - Files in `public/media/` are cached for a year. Give replacements new filenames and update their references.
 - Keep raw exports, browser profiles, and private files out of `public/`. Astro copies everything in that directory into the build.

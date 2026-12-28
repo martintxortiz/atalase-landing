@@ -180,6 +180,32 @@ export function buildPraxisJsonLd(): JsonLdGraph {
   };
 }
 
+export function buildDocsJsonLd(title: string, description: string, path: string): JsonLdGraph {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      buildOrganizationNode(),
+      buildWebsiteNode(),
+      {
+        "@type": "TechArticle",
+        "@id": `${absoluteUrl(path)}#article`,
+        url: absoluteUrl(path),
+        headline: title,
+        description,
+        inLanguage: "en",
+        isPartOf: { "@id": WEBSITE_ID },
+        about: { "@id": PRAXIS_APP_ID },
+        publisher: { "@id": ORG_ID },
+      },
+      buildPraxisSoftwareNode(),
+      buildBreadcrumbNode([
+        { name: SITE_NAME, path: "/" },
+        { name: title, path },
+      ]),
+    ],
+  };
+}
+
 export function buildLogosJsonLd(): JsonLdGraph {
   const logos = PRODUCTS.logos;
   return {

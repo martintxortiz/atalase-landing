@@ -12,6 +12,7 @@ interface Props {
   keywords?: readonly string[];
   canonical?: string;
   poster?: string;
+  image?: string;
   imageAlt?: string;
   schema?: JsonLdGraph;
 }
@@ -21,9 +22,10 @@ const {
   title = homeTitle, description = SITE_DESCRIPTION, keywords = SITE_KEYWORDS,
   canonical, poster, schema,
   imageAlt = "Atalase open-source mission control and aerospace operations software",
+  image: imagePath = (schema && canonical !== "/" ? canonical : "") + "/opengraph-image.png",
 } = Astro.props;
 const url = canonical === "/" ? SITE_URL : canonical && absoluteUrl(canonical);
-const image = absoluteUrl((schema && canonical !== "/" ? canonical : "") + "/opengraph-image.png");
+const image = absoluteUrl(imagePath);
 ---
 <!doctype html>
 <html lang="en" class="h-full bg-black antialiased">
