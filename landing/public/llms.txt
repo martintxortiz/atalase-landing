@@ -1,0 +1,24 @@
+# Atalase
+
+> Open-source mission control, telemetry data acquisition, and aerospace operations software built by Atalase Labs.
+
+Atalase builds software for engineering teams that test and fly aircraft and spacecraft. The platform combines live telemetry acquisition with operational procedure and readiness tracking.
+
+## Products
+
+- [Praxis](https://atalase.tech/praxis): A mission-critical terminal for tests and operations. In development, not available yet.
+- [Logos](https://atalase.tech/logos): Will keep track of the procedures and approvals around each test. In development, not available yet.
+
+## Target use cases
+
+- Launch and propulsion hot-fire test stands, vehicle integration, and launch campaigns.
+- Flight test control rooms streaming live aircraft telemetry alongside test cards and flight release records.
+- Research labs and autonomy teams connecting simulators, test benches, and autonomous vehicles to open-source acquisition tools.
+
+## Key links
+
+- Website: https://atalase.tech/
+- Praxis product page: https://atalase.tech/praxis
+- Logos product page: https://atalase.tech/logos
+- Documentation (in progress): https://atalase.tech/docs
+- Contact and source: https://github.com/martintxortiz

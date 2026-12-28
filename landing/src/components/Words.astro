@@ -1,0 +1,15 @@
+---
+interface Props {
+  text: string;
+  heading?: boolean;
+  delay?: number;
+  immediate?: boolean;
+}
+
+const { text, heading, delay = 0, immediate } = Astro.props;
+---
+<span
+  class:list={["words", { heading }]}
+  data-reveal={immediate ? "immediate" : "scroll"}
+  style={`--delay:${delay}ms`}
+>{text.split("\n").map((line, i) => <Fragment>{i > 0 && <br />}{line}</Fragment>)}{Astro.slots.has("default") && <Fragment>{" "}<span class="whitespace-nowrap"><slot /></span></Fragment>}</span>

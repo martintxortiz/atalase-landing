@@ -1,0 +1,67 @@
+---
+import LoopVideo from "./LoopVideo.astro";
+import Words from "./Words.astro";
+
+const USE_CASES = [
+  {
+    title: "Student rocket teams",
+    description:
+      "Your engine is on the stand, and the whole team wants to follow the pressures from a safe distance.",
+    clip: "01-student-teams-v2",
+  },
+  {
+    title: "Aerospace startups",
+    description:
+      "You have a part to qualify, and writing your own test software would take an engineer away from it.",
+    clip: "02-aerospace-startups-v2",
+  },
+  {
+    title: "Hobbyists and makers",
+    description:
+      "You build rockets or drones at home, and commercial test software is priced for companies.",
+    clip: "03-hobbyists-makers-v2",
+  },
+] as const;
+---
+<section
+  id="who-is-this-for"
+  aria-labelledby="audience-heading"
+  class="relative z-0 mx-auto max-w-[112rem] px-6 pt-36 sm:px-10 sm:pt-44 lg:pt-[clamp(13rem,18vw,22rem)] lg:pb-0"
+>
+  <div data-audience class="relative lg:h-[215dvh]">
+    <div class="lg:sticky lg:top-0 lg:flex lg:min-h-dvh lg:items-center lg:py-12">
+      <div class="parallax w-full">
+        <h2
+          id="audience-heading"
+          class="font-marcellus text-[clamp(2.25rem,4.2vw,4.5rem)] leading-[1.07] tracking-[-0.035em] text-white"
+        >
+          <Words heading text="Who it's for" />
+        </h2>
+
+        <div class="mt-12 grid gap-10 lg:mt-[clamp(3rem,8vh,5.5rem)] lg:grid-cols-3 lg:gap-5">
+          {USE_CASES.map((item, index) => (
+            <div data-reveal="scroll" class="reveal-media flex" style={`--delay:${90 * index}ms`}>
+              <article class="flex w-full flex-col overflow-hidden bg-[#0e0e0e]">
+                <div class="flex flex-1 flex-col p-5 sm:p-6 lg:p-6 xl:p-7">
+                  <h3 class="font-marcellus text-2xl leading-tight text-balance text-white lg:text-[clamp(1.25rem,1.9vw,1.75rem)]">
+                    {item.title}
+                  </h3>
+                  <p class="mt-2.5 max-w-[44ch] font-sans text-sm leading-relaxed text-pretty text-neutral-300 lg:text-[clamp(0.875rem,1.05vw,0.975rem)]">
+                    {item.description}
+                  </p>
+                </div>
+                <div class="relative aspect-video w-full overflow-hidden bg-black">
+                  <LoopVideo
+                    src={`/media/${item.clip}.webm`}
+                    poster={`/media/${item.clip}.webp`}
+                    class="absolute inset-0 size-full object-cover"
+                  />
+                </div>
+              </article>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,22 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Hero from "@/components/Hero.astro";
+import Lab from "@/components/Lab.astro";
+import Audience from "@/components/Audience.astro";
+import Showcase from "@/components/Showcase.astro";
+import Contact from "@/components/Contact.astro";
+import Footer from "@/components/Footer.astro";
+import { buildHomeJsonLd } from "@/lib/seo";
+---
+<Layout canonical="/" poster="/media/hero-squares.webp" schema={buildHomeJsonLd()}>
+  <div class="bg-black text-white">
+    <main>
+      <Hero />
+      <Lab />
+      <Audience />
+      <Showcase />
+      <Contact />
+    </main>
+    <Footer />
+  </div>
+</Layout>

@@ -1,0 +1,75 @@
+---
+interface Props {
+  src: string;
+  poster: string;
+  class: string;
+  av1Src?: string;
+  mobileAv1Src?: string;
+  priority?: boolean;
+}
+
+const { src, poster, class: className, av1Src, mobileAv1Src, priority } = Astro.props;
+---
+<video
+  class={className}
+  poster={priority ? poster : undefined}
+  data-poster={poster}
+  preload={priority ? "auto" : "none"}
+  autoplay={priority}
+  muted loop playsinline aria-hidden="true"
+>
+  {mobileAv1Src && <source media="(width < 64rem) and (prefers-reduced-motion: no-preference)" src={mobileAv1Src} type='video/mp4; codecs="av01.0.05M.08"' />}
+  {av1Src && <source media="(prefers-reduced-motion: no-preference)" src={av1Src} type='video/mp4; codecs="av01.0.08M.08"' />}
+  <source media="(prefers-reduced-motion: no-preference)" src={src} type="video/webm; codecs=vp9" />
+</video>
+
+<script>
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const videos = document.querySelectorAll<HTMLVideoElement>("video[data-poster]");
+  const visible = new Set<HTMLVideoElement>();
+
+  function sync(video: HTMLVideoElement) {
+    if (reduced.matches || document.hidden || !visible.has(video) || video.closest('[data-clip][aria-hidden="true"]')) {
+      video.pause();
+      return;
+    }
+    if (video.networkState === video.NETWORK_NO_SOURCE) video.load();
+    if (video.paused) void video.play().catch(() => { /* Keep the poster if autoplay is blocked. */ });
+  }
+
+  const warm = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const video = entry.target as HTMLVideoElement;
+      warm.unobserve(video);
+      video.poster = video.dataset.poster!;
+      if (!reduced.matches) {
+        video.preload = "auto";
+        video.load();
+      }
+      sync(video);
+    }
+  }, { rootMargin: "320px 0px" });
+
+  const playback = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const video = entry.target as HTMLVideoElement;
+      if (entry.isIntersecting && entry.intersectionRatio >= (video.autoplay ? 0.001 : 0.05)) visible.add(video);
+      else visible.delete(video);
+      sync(video);
+    }
+  }, { threshold: [0.001, 0.05] });
+
+  for (const video of videos) {
+    if (!video.autoplay) warm.observe(video);
+    playback.observe(video);
+  }
+  document.addEventListener("visibilitychange", () => visible.forEach(sync));
+  document.addEventListener("featurechange", () => visible.forEach(sync));
+  reduced.addEventListener("change", () => {
+    for (const video of videos) {
+      if (video.poster) video.load();
+      sync(video);
+    }
+  });
+</script>

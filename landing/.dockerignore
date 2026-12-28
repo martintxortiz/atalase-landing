@@ -1,0 +1,16 @@
+**
+!package.json
+!package-lock.json
+!astro.config.mjs
+!server.mjs
+!tsconfig.json
+!src/
+!src/**
+!public/
+!public/**
+
+**/_profile_*
+public/ckan.exe
+public/Impulse Banner Loop v2.mp4
+public/videoframe_5034.png
+public/shot 1x.png

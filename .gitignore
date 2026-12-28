@@ -1,0 +1,12 @@
+# Local exports and old build cache outside the Astro app
+/exports/
+/.next/
+/package-lock.json
+
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+
+# Local credentials and secrets
+.env*
+*.pem

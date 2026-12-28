@@ -1,0 +1,86 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Header from "@/components/Header.astro";
+import Footer from "@/components/Footer.astro";
+import Words from "@/components/Words.astro";
+import LoopVideo from "@/components/LoopVideo.astro";
+import { PRODUCTS, SITE_NAME, type ProductConfig } from "@/lib/site";
+import { buildLogosJsonLd, buildPraxisJsonLd, type JsonLdGraph } from "@/lib/seo";
+
+interface Props {
+  title: string;
+  product?: ProductConfig;
+  schema?: JsonLdGraph;
+  imageAlt?: string;
+}
+
+export function getStaticPaths() {
+  const placeholders = {
+    about: "About",
+    careers: "Careers",
+    changelog: "Changelog",
+    cookies: "Cookie policy",
+    docs: "Documentation",
+    login: "Login",
+    privacy: "Privacy policy",
+    terms: "Terms of use",
+  };
+
+  return [
+    ...Object.entries(placeholders).map(([page, title]) => ({ params: { page }, props: { title } })),
+    {
+      params: { page: "praxis" },
+      props: {
+        product: PRODUCTS.praxis,
+        title: PRODUCTS.praxis.title,
+        schema: buildPraxisJsonLd(),
+        imageAlt: "Praxis rocket ground test software",
+      },
+    },
+    {
+      params: { page: "logos" },
+      props: {
+        product: PRODUCTS.logos,
+        title: PRODUCTS.logos.title,
+        schema: buildLogosJsonLd(),
+        imageAlt: "Logos aerospace operations, procedures, and mission readiness software",
+      },
+    },
+  ];
+}
+
+const { title, product, schema, imageAlt } = Astro.props;
+const text = (product ? product.summary + " " : "") + "We are working on it.";
+---
+<Layout
+  title={product?.seoTitle ?? title + " | " + SITE_NAME}
+  description={product?.seoDescription}
+  keywords={product?.keywords}
+  canonical={"/" + Astro.params.page}
+  poster={product?.poster}
+  imageAlt={imageAlt}
+  schema={schema}
+>
+  <div class="bg-black text-white">
+    <Header />
+    <main class:list={[
+      "mx-auto grid min-h-dvh max-w-[112rem] content-center items-center gap-12 px-6 pt-32 pb-28 sm:px-10 lg:gap-10 lg:pt-44 lg:pb-40",
+      product && "lg:grid-cols-2",
+    ]}>
+      <div>
+        <h1 class="font-marcellus text-[clamp(2.5rem,6vw,6rem)] leading-[1.05] tracking-[-0.035em] text-balance">
+          <Words immediate heading text={title} />
+        </h1>
+        <p class="mt-6 max-w-[42ch] text-lg leading-relaxed text-pretty text-neutral-300 lg:mt-8 lg:text-xl">
+          <Words immediate delay={180} text={text} />
+        </p>
+      </div>
+      {product && (
+        <div class="reveal-media" data-reveal="immediate" style="--delay:120ms">
+          <LoopVideo priority src={product.video} poster={product.poster} class="aspect-video w-full object-cover" />
+        </div>
+      )}
+    </main>
+    <Footer />
+  </div>
+</Layout>

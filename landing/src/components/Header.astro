@@ -1,0 +1,136 @@
+---
+import { DOCS_URL, LOGIN_URL, LOGOS_URL, PRAXIS_URL } from "@/lib/site";
+
+const links = [
+  { label: "Praxis", href: PRAXIS_URL },
+  { label: "Logos", href: LOGOS_URL },
+  { label: "About", href: "/#about" },
+  { label: "Contact", href: "/#contact" },
+];
+
+const actions = [
+  { label: "Docs", href: DOCS_URL, colors: "bg-[#141414] text-[#d0d0d0] hover:bg-[#222222]" },
+  { label: "Login", href: LOGIN_URL, colors: "bg-[#f8f8f8] text-black hover:bg-white" },
+];
+---
+<header
+  data-position="top"
+  class="top-bar fixed inset-x-0 top-0 z-50 flex h-20 items-center justify-between px-6 sm:px-10 lg:h-23 lg:pt-3"
+>
+  <a
+    href="/"
+    aria-label="Atalase home"
+    style="--tap: .965"
+    class="tactile flex items-center gap-3 transition-opacity duration-150 hover:opacity-85 lg:gap-4"
+  >
+    <span aria-hidden="true" class="block h-8 w-[25px] bg-white mask-[url(/atalase.svg)] mask-contain mask-center mask-no-repeat"></span>
+    <span class="font-soft-hits text-lg text-white lg:text-xl">ATALASE</span>
+  </a>
+  <slot>
+    <nav aria-label="Main">
+      <button
+        type="button"
+        style="--tap: .9"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="navigation-mobile"
+        class="tactile -mr-2 grid size-12 place-items-center text-white lg:hidden"
+      >
+        <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true" stroke="currentColor" stroke-width="1.75">
+          <line x1="1" y1="9" x2="25" y2="9" />
+          <line x1="1" y1="17" x2="25" y2="17" />
+        </svg>
+      </button>
+      <div class="hidden lg:flex lg:items-center lg:gap-2">
+        {links.map(({ label, href }) => (
+          <a href={href} style="--tap: .95" class="tactile rounded-[1px] px-4 py-1 text-[#d0d0d0] transition-colors duration-150 hover:bg-[#222222]">
+            {label}
+          </a>
+        ))}
+        <div class="flex gap-2">
+          {actions.map(({ label, href, colors }) => (
+            <a href={href} class:list={["tactile action rounded-[1px] px-4 py-1 pr-15 transition-colors duration-150", colors]}>{label}</a>
+          ))}
+        </div>
+      </div>
+      <div id="navigation-mobile" inert class="navigation-panel flex lg:hidden">
+        <div class="mt-auto flex flex-col">
+          {links.map(({ label, href }, i) => (
+            <div style={`--delay: ${30 + 40 * i}ms`}>
+              <a href={href} class="tactile menu-link block text-white transition-opacity duration-150 hover:opacity-80">{label}</a>
+            </div>
+          ))}
+        </div>
+        <div class="menu-actions grid grid-cols-2 gap-2" style="--delay: 180ms">
+          {actions.map(({ label, href, colors }) => (
+            <a href={href} class:list={["tactile action rounded-[1px] px-4 py-3 transition-colors duration-150", colors]}>{label}</a>
+          ))}
+        </div>
+      </div>
+    </nav>
+  </slot>
+</header>
+
+<script>
+  const header = document.querySelector<HTMLElement>(".top-bar")!;
+  const toggle = header.querySelector("button");
+  const panel = document.getElementById("navigation-mobile");
+  let previous: number | undefined;
+  let position = "top";
+  let focused = false;
+
+  function updateHeader() {
+    const locked = toggle?.ariaExpanded === "true";
+    const next = locked || (focused && position !== "top") ? "visible" : position;
+    if (header.dataset.position !== next) header.dataset.position = next;
+  }
+
+  function onScroll() {
+    const limit = document.documentElement.scrollHeight - innerHeight;
+    const current = Math.max(0, Math.min(scrollY, limit));
+    if (current <= 8) position = "top";
+    else if (previous === undefined) position = "visible";
+    else if (Math.abs(current - previous) < 6) return;
+    else position = current > previous ? "hidden" : "visible";
+    previous = current;
+    updateHeader();
+  }
+
+  window.addEventListener("pageshow", onScroll);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  header.addEventListener("focusin", (event) => {
+    focused = event.target instanceof Element && event.target.matches(":focus-visible");
+    updateHeader();
+  });
+  header.addEventListener("focusout", (event) => {
+    if (event.relatedTarget instanceof Node && header.contains(event.relatedTarget)) return;
+    focused = false;
+    updateHeader();
+  });
+
+  if (toggle && panel) {
+    const nav = toggle.closest("nav")!;
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+      panel.inert = !open;
+      updateHeader();
+    };
+    const closeOutside = (event: Event) => {
+      if (!panel.inert && event.target instanceof Node && !nav.contains(event.target)) setOpen(false);
+    };
+    toggle.addEventListener("click", () => setOpen(panel.inert));
+    panel.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest("a")) setOpen(false);
+    });
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !panel.inert) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    matchMedia("(min-width: 64rem)").addEventListener("change", () => setOpen(false));
+  }
+</script>

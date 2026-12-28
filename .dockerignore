@@ -1,0 +1,16 @@
+*
+!landing
+landing/*
+!landing/package.json
+!landing/package-lock.json
+!landing/astro.config.mjs
+!landing/server.mjs
+!landing/tsconfig.json
+!landing/src
+!landing/public
+
+**/_profile_*
+landing/public/ckan.exe
+landing/public/Impulse Banner Loop v2.mp4
+landing/public/videoframe_5034.png
+landing/public/shot 1x.png

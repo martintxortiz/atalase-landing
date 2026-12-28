@@ -1,0 +1,76 @@
+---
+import LoopVideo from "./LoopVideo.astro";
+import { CONTACT_URL, DOCS_URL, LOGOS_URL, PRAXIS_URL } from "@/lib/site";
+
+type FooterItem = {
+  readonly label: string;
+  readonly href: string;
+};
+
+const FOOTER_GROUPS: ReadonlyArray<{
+  readonly title: string;
+  readonly items: readonly FooterItem[];
+}> = [
+  {
+    title: "Products",
+    items: [
+      { label: "Praxis", href: PRAXIS_URL },
+      { label: "Logos", href: LOGOS_URL },
+    ],
+  },
+  {
+    title: "Resources",
+    items: [
+      { label: "Documentation", href: DOCS_URL },
+      { label: "GitHub", href: CONTACT_URL },
+      { label: "Changelog", href: "/changelog" },
+    ],
+  },
+  {
+    title: "Company",
+    items: [
+      { label: "About", href: "/about" },
+      { label: "Careers", href: "/careers" },
+      { label: "Contact", href: "/#contact" },
+    ],
+  },
+  {
+    title: "Legal",
+    items: [
+      { label: "Privacy policy", href: "/privacy" },
+      { label: "Terms of use", href: "/terms" },
+      { label: "Cookie policy", href: "/cookies" },
+    ],
+  },
+];
+---
+<footer class="relative flex min-h-dvh flex-col justify-between gap-16 overflow-hidden">
+  <div aria-hidden="true" class="parallax pointer-events-none absolute inset-0">
+    <LoopVideo
+      av1Src="/media/footer.av1.mp4"
+      src="/media/footer.webm"
+      poster="/media/footer.webp"
+      class="absolute inset-0 size-full object-cover"
+    />
+  </div>
+  <div class="footer-columns relative grid grid-cols-2 gap-x-4 gap-y-10 bg-linear-to-b from-black via-black/65 to-transparent px-6 pt-12 pb-16 sm:grid-cols-4 sm:px-10 lg:grid-cols-6 lg:pt-20">
+    <div class="col-span-full flex items-center gap-4 lg:col-span-2 lg:flex-col lg:items-start">
+      <small class="text-sm text-white/75">© 2026 Atalase Labs</small>
+    </div>
+    {FOOTER_GROUPS.map(({ title, items }, index) => (
+      <div style={`--delay:${(index + 1) * 65}ms`}>
+        <h2 class="mb-4 font-mono text-xs tracking-widest text-white/65 uppercase">{title}</h2>
+        <ul class="space-y-2 text-sm sm:text-base">
+          {items.map(({ label, href }) => (
+            <li><a href={href} class="transition-colors duration-150 hover:text-white/75">{label}</a></li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+  <div class="parallax relative w-full px-[2vw] pb-[2vw]">
+    <svg data-reveal="wordmark" class="w-full font-soft-hits" viewBox="-30 -780 5632 810" role="img" aria-label="Atalase">
+      <text font-size="900" fill="white">ATALASE</text>
+    </svg>
+  </div>
+</footer>

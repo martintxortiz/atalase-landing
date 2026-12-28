@@ -1,0 +1,69 @@
+@font-face {
+  font-family: Geist;
+  src: url("/fonts/geist.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Marcellus;
+  src: url("/fonts/marcellus.woff2") format("woff2");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: softHits;
+  src: url("/fonts/soft-hits.ttf") format("truetype");
+  font-display: swap;
+}
+
+/* Match the final text metrics while the local fonts load. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local(Arial);
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+  size-adjust: 104.76%;
+}
+
+@font-face {
+  font-family: "Geist Mono Fallback";
+  src: local(Arial);
+  ascent-override: 74.67%;
+  descent-override: 21.92%;
+  line-gap-override: 0%;
+  size-adjust: 134.59%;
+}
+
+@font-face {
+  font-family: "Marcellus Fallback";
+  src: local("Times New Roman");
+  ascent-override: 86.59%;
+  descent-override: 24.87%;
+  line-gap-override: 0%;
+  size-adjust: 112.5%;
+}
+
+@font-face {
+  font-family: "softHits Fallback";
+  src: local(Arial);
+  ascent-override: 43.49%;
+  descent-override: 8.8%;
+  line-gap-override: 0%;
+  size-adjust: 191.86%;
+}
+
+:root {
+  --font-geist-sans: Geist, "Geist Fallback";
+  --font-geist-mono: "Geist Mono", "Geist Mono Fallback";
+  --font-marcellus-regular: Marcellus, "Marcellus Fallback";
+  --font-soft-hits: softHits, "softHits Fallback";
+}
