@@ -3,9 +3,9 @@ import Header from "./Header.astro";
 import LoopVideo from "./LoopVideo.astro";
 import { PRAXIS_URL } from "@/lib/site";
 ---
-<div class="landing relative flex min-h-svh items-end overflow-hidden bg-black px-6 pt-24 sm:px-10">
+<div class="landing relative flex min-h-dvh items-end overflow-hidden bg-black px-6 pt-24 sm:px-10">
   <div aria-hidden="true" class="hero-entrance pointer-events-none absolute inset-0">
-    <div class="hero-bg absolute inset-x-0 -top-[8%] bottom-0">
+    <div class="parallax relative size-full">
       <LoopVideo
         priority
         src="/media/hero-squares.webm"
@@ -16,21 +16,24 @@ import { PRAXIS_URL } from "@/lib/site";
     </div>
   </div>
   <Header />
-  <div class="relative w-full">
-    <div class="hero-copy flex w-full flex-col items-start gap-9 transition-opacity duration-250 sm:gap-11 [@media(max-height:600px)]:gap-5">
+  <div class="parallax relative w-full">
+    <div class="hero-copy flex w-full flex-col items-start gap-9 transition-[opacity,filter] duration-250 sm:gap-11 [@media(max-height:600px)]:gap-5">
       <h1 class="hero-heading max-w-200 font-marcellus text-white">
-        <span class="words heading" data-reveal="immediate" style="--delay:80ms">
-          Open-source <span class="hero-line">mission control</span> <span class="hero-line">and operations</span> software.
+        <span class="words heading" data-reveal="immediate" style="--delay:100ms;--gap:57.14ms">
+          <span style="--i:0">Open-source</span>
+          <span class="hero-line" style="--i:1">mission control</span>
+          <span class="hero-line" style="--i:2">and operations</span>
+          <span style="--i:3">software.</span>
         </span>
       </h1>
       <div class="grid w-full grid-cols-2 gap-2 sm:max-w-sm lg:flex lg:w-auto lg:max-w-none">
-        <div class="reveal-action w-full lg:w-auto" data-reveal="immediate" style="--delay:220ms">
+        <div class="reveal-action w-full lg:w-auto" data-reveal="immediate" style="--delay:420ms">
           <a
             href={PRAXIS_URL}
             class="tactile action flex w-full items-center rounded-[1px] bg-[#f8f8f8] px-4 py-3 text-black transition-colors duration-150 hover:bg-white sm:pr-25 lg:w-auto lg:py-2.5"
           >Book a demo</a>
         </div>
-        <div class="reveal-action w-full lg:w-auto" data-reveal="immediate" style="--delay:280ms">
+        <div class="reveal-action w-full lg:w-auto" data-reveal="immediate" style="--delay:500ms">
           <a
             href="#contact"
             class="tactile action flex w-full items-center rounded-[1px] bg-[#141414] px-4 py-3 text-[#d0d0d0] transition-colors duration-150 hover:bg-[#222222] sm:pr-25 lg:w-auto lg:py-2.5"

@@ -44,8 +44,8 @@ const FOOTER_GROUPS: ReadonlyArray<{
   },
 ];
 ---
-<footer class="relative flex min-h-svh flex-col justify-between gap-16 overflow-hidden bg-black">
-  <div aria-hidden="true" class="footer-bg pointer-events-none absolute -inset-y-[6%] inset-x-0">
+<footer class="relative flex min-h-dvh flex-col justify-between gap-16 overflow-hidden bg-black">
+  <div aria-hidden="true" class="parallax pointer-events-none absolute inset-0">
     <LoopVideo
       av1Src="/media/footer.av1.mp4"
       src="/media/footer.webm"
@@ -68,7 +68,7 @@ const FOOTER_GROUPS: ReadonlyArray<{
       </div>
     ))}
   </div>
-  <div class="relative w-full px-[2vw] pb-[2vw]">
+  <div class="parallax relative w-full px-[2vw] pb-[2vw]">
     <svg data-reveal="wordmark" class="w-full font-soft-hits" viewBox="-30 -780 5632 810" role="img" aria-label="Atalase">
       <text font-size="900" fill="white">ATALASE</text>
     </svg>

@@ -42,12 +42,7 @@ const { src, poster, class: className, av1Src, mobileAv1Src, priority } = Astro.
   }
 
   function sync(video: HTMLVideoElement) {
-    if (
-      reduced.matches ||
-      document.hidden ||
-      !visible.has(video) ||
-      video.closest('[data-clip][aria-hidden="true"], [data-occluded="true"]')
-    ) {
+    if (reduced.matches || document.hidden || !visible.has(video) || video.closest('[data-clip][aria-hidden="true"]')) {
       if (!video.paused) video.pause();
       return;
     }
@@ -64,7 +59,7 @@ const { src, poster, class: className, av1Src, mobileAv1Src, priority } = Astro.
       ensureWarmed(video);
       sync(video);
     }
-  }, { rootMargin: "1000px 0px" });
+  }, { rootMargin: "320px 0px" });
 
   const playback = new IntersectionObserver((entries) => {
     for (const entry of entries) {

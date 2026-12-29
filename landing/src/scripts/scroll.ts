@@ -1,3 +1,14 @@
+function hasScrollableAncestor(target: EventTarget | null, deltaY: number) {
+  let node = target instanceof Element ? target : null;
+  while (node && node !== document.documentElement && node !== document.body) {
+    if (node.scrollHeight > node.clientHeight && /auto|scroll|overlay/.test(getComputedStyle(node).overflowY)) {
+      if (deltaY > 0 ? node.scrollTop + node.clientHeight < node.scrollHeight - 1 : node.scrollTop > 1) return true;
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+
 // Invert x to sample the same cubic-bezier(.22, 1, .36, 1) used in CSS.
 function easeOut(progress: number) {
   let low = 0, high = 1;
@@ -12,13 +23,44 @@ function easeOut(progress: number) {
 
 export function smoothScroll(reduced: MediaQueryList) {
   let frame = 0;
+  let previous = 0;
+  let current = 0;
+  let target = current;
+  let anchor = false;
   const limit = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
 
   function stop() {
-    if (!frame) return;
     cancelAnimationFrame(frame);
-    frame = 0;
+    frame = previous = 0;
+    anchor = false;
   }
+
+  function tick(time: number) {
+    const dt = previous ? Math.min((time - previous) / 1000, .05) : 1 / 60;
+    previous = time;
+    current += (target - current) * (1 - Math.exp(-8 * dt));
+    if (Math.abs(target - current) < .25) {
+      window.scrollTo(0, target);
+      stop();
+    } else {
+      window.scrollTo(0, current);
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  window.addEventListener("wheel", (event) => {
+    if (reduced.matches || event.defaultPrevented || !event.cancelable || event.deltaY === 0) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (getComputedStyle(document.documentElement).overflowY === "hidden") return;
+    if (hasScrollableAncestor(event.target, event.deltaY)) return;
+
+    event.preventDefault();
+    if (anchor) stop();
+    if (!frame || (target - current) * event.deltaY < 0) current = target = scrollY;
+    const unit = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? innerHeight : 1;
+    target = Math.max(0, Math.min(limit(), target + event.deltaY * unit * .9));
+    if (!frame) frame = requestAnimationFrame(tick);
+  }, { passive: false });
 
   document.addEventListener("click", (event) => {
     if (reduced.matches || event.defaultPrevented || event.button !== 0) return;
@@ -31,24 +73,21 @@ export function smoothScroll(reduced: MediaQueryList) {
 
     event.preventDefault();
     stop();
+    anchor = true;
     const start = scrollY;
     const end = Math.max(0, Math.min(limit(), destination.getBoundingClientRect().top + start));
-    const distance = Math.abs(end - start);
-    if (distance < 1) return;
-    const duration = Math.max(500, Math.min(1100, distance / 1.6));
+    const duration = Math.max(840, Math.min(1450, Math.abs(end - start) / 1.25));
     const started = performance.now();
     history.pushState(null, "", link.hash);
     function glide(now: number) {
       const t = Math.min(1, (now - started) / duration);
-      window.scrollTo(0, Math.round(start + (end - start) * easeOut(t)));
+      window.scrollTo(0, start + (end - start) * easeOut(t));
       if (t < 1) frame = requestAnimationFrame(glide);
-      else frame = 0;
+      else stop();
     }
     frame = requestAnimationFrame(glide);
   }, true);
 
-  for (const event of ["wheel", "pointerdown", "touchstart", "keydown", "resize"]) {
-    window.addEventListener(event, stop, { passive: true });
-  }
+  for (const event of ["touchstart", "keydown", "resize"]) window.addEventListener(event, stop, { passive: true });
   reduced.addEventListener("change", stop);
 }

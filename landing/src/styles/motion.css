@@ -1,23 +1,25 @@
 :root {
   --decelerate: cubic-bezier(.22, 1, .36, 1);
-  --enter: cubic-bezier(.22, 1, .36, 1);
+  /* Sampled from the entrance and press springs in the original design. */
+  --enter: linear(0, .0716, .2229, .3921, .5481, .6782, .7797, .855, .9084, .945, .969, .9841, .9932, .9983, 1.0009, 1.002, 1);
   --press: linear(0, .292, .6396, .8418, .9369, .9767, .992, .9974, .9993, 1);
 }
 
 .top-bar[data-position="visible"] { background-color: black; }
-.top-bar[data-position="hidden"] { transform: translate3d(0, -100%, 0); }
+.top-bar[data-position="hidden"] { transform: translateY(-100%); }
 .top-bar line { transform-origin: 13px 13px; }
 .top-bar [aria-expanded="true"] line:first-child { transform: rotate(45deg) translateY(4px) scaleX(.943); }
 .top-bar [aria-expanded="true"] line:last-child { transform: rotate(-45deg) translateY(-4px) scaleX(.943); }
 .navigation-panel[inert] { visibility: hidden; opacity: 0; }
 
-[data-clip][aria-hidden="true"] {
-  opacity: 0;
+/* Preserve the same text antialiasing at the end of each blur transition. */
+.footer-columns > *, footer svg, .navigation-panel .mt-auto > div, .menu-actions {
+  filter: blur(0);
 }
 
-[data-feature]:not([data-active="true"]) {
+[data-clip][aria-hidden="true"] {
   opacity: 0;
-  pointer-events: none;
+  transform: scale(.985);
 }
 
 @media (scripting: none) {
@@ -27,8 +29,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .top-bar {
-    will-change: transform;
-    animation: header-in .4s var(--decelerate);
+    animation: header-in .48s var(--decelerate);
     transition: background-color .3s var(--decelerate), transform .3s var(--decelerate);
   }
 
@@ -39,12 +40,12 @@
   }
 
   .navigation-panel[inert] {
-    transform: translate3d(0, -6px, 0);
+    transform: translateY(-6px);
     transition: visibility 0s .18s, opacity .18s ease, transform .18s ease;
   }
 
   .navigation-panel:not([inert]) :is(.mt-auto > div, .menu-actions) {
-    animation: menu-in .3s var(--decelerate) var(--delay) backwards;
+    animation: menu-in .32s var(--decelerate) var(--delay) backwards;
   }
 
   .tactile {
@@ -55,53 +56,41 @@
 
   .tactile:active { transform: scale(var(--tap, .96)); }
   .card-video { transition: transform .45s var(--decelerate); }
-  [data-card] a:is(:hover, :focus-visible, :active) .card-video { transform: scale3d(1.015, 1.015, 1); }
-
-  .hero-entrance {
-    animation: hero-in .8s var(--decelerate);
-    animation-delay: -16ms;
-  }
+  [data-card] a:is(:hover, :focus-visible, :active) .card-video { transform: scale(1.015); }
+  .hero-entrance { animation: hero-in .85s var(--decelerate); }
+  /* Start one frame into the fade so the first painted frame contains the poster. */
+  .hero-entrance, .top-bar { animation-delay: -16ms; }
 
   .words {
     display: block;
-    --rise: 14px;
+    --rise: .8em;
     --fade: .45s;
   }
 
   .words.heading {
-    --rise: 18px;
+    --rise: .6em;
     --fade: .5s;
+    --blur: 8px;
   }
 
-  .reveal-action { --rise: 12px; --fade: .4s; }
-  .reveal-media { --rise: 20px; --fade: .5s; }
-  [data-reveal="wordmark"] { --rise: 16px; --fade: .6s; }
+  .words > span { display: inline-block; }
+  .words.heading > span { filter: blur(0); }
+  .reveal-action { --rise: 18px; --scale: .97; --fade: .45s; }
+  .reveal-media { --rise: 56px; --scale: .965; --fade: .6s; }
+  [data-reveal="wordmark"] { --blur: 8px; --fade: .75s; }
 
-  :is([data-reveal="immediate"], [data-reveal].entered) {
+  :is([data-reveal="immediate"], [data-reveal].entered):not(.words),
+  :is([data-reveal="immediate"], [data-reveal].entered).words > span {
     animation: rise .5s var(--enter) backwards, fade-in var(--fade) ease-out backwards;
-    animation-delay: var(--delay, 0ms);
+    animation-delay: calc(var(--delay, 0ms) + var(--i, 0) * var(--gap, 0ms));
   }
 
-  [data-clip] {
-    transition: opacity .36s var(--decelerate);
-  }
+  [data-clip] { transition: opacity .36s var(--decelerate), transform .36s var(--decelerate); }
   [data-clip][aria-hidden="true"] { transition-duration: .22s; transition-timing-function: ease-in; }
-
-  [data-feature] {
-    transition: opacity .2s ease-out, transform .2s ease-out;
-  }
-  [data-feature]:not([data-active="true"]) {
-    transform: translate3d(0, calc(-12px * var(--direction, 1)), 0);
-  }
-  [data-feature][data-active="true"] {
-    opacity: 1;
-    pointer-events: auto;
-    transform: translate3d(0, 0, 0);
-    transition: opacity .34s var(--decelerate) .08s, transform .38s var(--decelerate) .08s;
-  }
+  [data-feature][inert] { pointer-events: none; animation: feature-out .18s ease-in forwards; }
 
   .footer-columns > * {
-    transition: opacity .5s var(--decelerate), transform .5s var(--decelerate);
+    transition: opacity .65s var(--decelerate), transform .65s var(--decelerate), filter .65s var(--decelerate);
     transition-delay: var(--delay, 0ms);
   }
 
@@ -109,94 +98,35 @@
     [data-reveal="scroll"]:not(.entered), [data-reveal="wordmark"]:not(.entered) { opacity: 0; }
     .footer-columns:not(.entered):not(:focus-within) > * {
       opacity: 0;
-      transform: translate3d(0, 14px, 0);
+      filter: blur(9px);
+      transform: translateY(16px);
       transition-duration: .2s;
       transition-delay: 0s;
-    }
-  }
-
-  /* Compositor-thread scroll-driven media depth (zero JS scroll lag). */
-  @supports (animation-timeline: view()) {
-    .landing {
-      view-timeline-name: --hero;
-    }
-
-    .hero-bg {
-      animation: hero-scroll linear both;
-      animation-timeline: --hero;
-      animation-range: exit 0% exit 100%;
-    }
-
-    [data-card] {
-      view-timeline-name: --card;
-    }
-
-    .card-parallax {
-      animation: card-scroll linear both;
-      animation-timeline: --card;
-      animation-range: cover 0% cover 100%;
-    }
-
-    @media (width >= 64rem) {
-      [data-audience] {
-        view-timeline-name: --audience;
-      }
-
-      .audience-stage {
-        animation: audience-scroll linear both;
-        animation-timeline: --audience;
-        animation-range: contain 12% contain 100%;
-      }
-    }
-
-    footer {
-      view-timeline-name: --footer;
-    }
-
-    .footer-bg {
-      animation: footer-scroll linear both;
-      animation-timeline: --footer;
-      animation-range: entry 0% entry 100%;
     }
   }
 }
 
 @keyframes header-in {
-  from { opacity: 0; }
+  from { opacity: 0; transform: translateY(-15%); filter: blur(6px); }
+  73% { filter: blur(0); }
 }
 
 @keyframes menu-in {
-  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  from { opacity: 0; transform: translateY(14px); filter: blur(6px); }
 }
 
 @keyframes hero-in {
-  from { opacity: 0; }
+  from { opacity: 0; transform: scale(1.035); }
 }
 
 @keyframes rise {
-  from { transform: translate3d(0, var(--rise, 0px), 0); }
+  from { transform: translateY(calc(var(--rise, 0px) * var(--direction, 1))) scale(var(--scale, 1)); }
 }
 
 @keyframes fade-in {
-  from { opacity: 0; }
+  from { opacity: 0; filter: blur(var(--blur, 0px)); }
 }
 
-@keyframes hero-scroll {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(0, 6%, 0); }
-}
-
-@keyframes card-scroll {
-  from { transform: translate3d(0, -4%, 0); }
-  to { transform: translate3d(0, 4%, 0); }
-}
-
-@keyframes audience-scroll {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(0, -24px, 0); }
-}
-
-@keyframes footer-scroll {
-  from { transform: translate3d(0, -4%, 0); }
-  to { transform: translate3d(0, 4%, 0); }
+@keyframes feature-out {
+  to { opacity: 0; transform: translateY(-14px); }
 }
