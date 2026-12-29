@@ -13,7 +13,6 @@
 
 [data-clip][aria-hidden="true"] {
   opacity: 0;
-  transform: scale3d(.985, .985, 1);
 }
 
 [data-feature]:not([data-active="true"]) {
@@ -84,7 +83,7 @@
   }
 
   [data-clip] {
-    transition: opacity .36s var(--decelerate), transform .36s var(--decelerate);
+    transition: opacity .36s var(--decelerate);
   }
   [data-clip][aria-hidden="true"] { transition-duration: .22s; transition-timing-function: ease-in; }
 
@@ -171,7 +170,7 @@
 }
 
 @keyframes hero-in {
-  from { opacity: 0; transform: scale3d(1.03, 1.03, 1); }
+  from { opacity: 0; }
 }
 
 @keyframes rise {
@@ -183,8 +182,8 @@
 }
 
 @keyframes hero-scroll {
-  from { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); opacity: 1; }
-  to { transform: translate3d(0, 10%, 0) scale3d(1.05, 1.05, 1); opacity: .45; }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 6%, 0); }
 }
 
 @keyframes card-scroll {
@@ -193,11 +192,11 @@
 }
 
 @keyframes audience-scroll {
-  from { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); opacity: 1; }
-  to { transform: translate3d(0, -24px, 0) scale3d(.96, .96, 1); opacity: .25; }
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -24px, 0); }
 }
 
 @keyframes footer-scroll {
-  from { transform: translate3d(0, -6%, 0) scale3d(1.06, 1.06, 1); opacity: .45; }
-  to { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); opacity: 1; }
+  from { transform: translate3d(0, -4%, 0); }
+  to { transform: translate3d(0, 4%, 0); }
 }

@@ -3,9 +3,9 @@ import Header from "./Header.astro";
 import LoopVideo from "./LoopVideo.astro";
 import { PRAXIS_URL } from "@/lib/site";
 ---
-<div class="landing relative flex min-h-svh items-end overflow-hidden px-6 pt-24 sm:px-10">
+<div class="landing relative flex min-h-svh items-end overflow-hidden bg-black px-6 pt-24 sm:px-10">
   <div aria-hidden="true" class="hero-entrance pointer-events-none absolute inset-0">
-    <div class="hero-bg relative size-full">
+    <div class="hero-bg absolute inset-x-0 -top-[8%] bottom-0">
       <LoopVideo
         priority
         src="/media/hero-squares.webm"
@@ -17,7 +17,7 @@ import { PRAXIS_URL } from "@/lib/site";
   </div>
   <Header />
   <div class="relative w-full">
-    <div class="hero-copy flex w-full flex-col items-start gap-9 transition-[opacity,filter] duration-250 sm:gap-11 [@media(max-height:600px)]:gap-5">
+    <div class="hero-copy flex w-full flex-col items-start gap-9 transition-opacity duration-250 sm:gap-11 [@media(max-height:600px)]:gap-5">
       <h1 class="hero-heading max-w-200 font-marcellus text-white">
         <span class="words heading" data-reveal="immediate" style="--delay:80ms">
           Open-source <span class="hero-line">mission control</span> <span class="hero-line">and operations</span> software.
