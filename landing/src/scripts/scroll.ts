@@ -21,18 +21,16 @@ function easeOut(progress: number) {
   return 1 - (1 - high) ** 3;
 }
 
-export function smoothScroll(reduced: MediaQueryList) {
-  let frame = 0;
+export function smoothScroll(reduced: MediaQueryList, schedule: () => void) {
+  let advance: ((time: number) => void) | undefined;
   let previous = 0;
   let current = 0;
   let target = current;
-  let anchor = false;
   const limit = () => Math.max(0, document.documentElement.scrollHeight - innerHeight);
 
   function stop() {
-    cancelAnimationFrame(frame);
-    frame = previous = 0;
-    anchor = false;
+    advance = undefined;
+    previous = 0;
   }
 
   function tick(time: number) {
@@ -40,12 +38,10 @@ export function smoothScroll(reduced: MediaQueryList) {
     previous = time;
     current += (target - current) * (1 - Math.exp(-8 * dt));
     if (Math.abs(target - current) < .25) {
-      window.scrollTo(0, target);
+      current = target;
       stop();
-    } else {
-      window.scrollTo(0, current);
-      frame = requestAnimationFrame(tick);
     }
+    window.scrollTo(0, current);
   }
 
   window.addEventListener("wheel", (event) => {
@@ -55,11 +51,11 @@ export function smoothScroll(reduced: MediaQueryList) {
     if (hasScrollableAncestor(event.target, event.deltaY)) return;
 
     event.preventDefault();
-    if (anchor) stop();
-    if (!frame || (target - current) * event.deltaY < 0) current = target = scrollY;
+    if (advance !== tick || (target - current) * event.deltaY < 0) current = target = scrollY;
     const unit = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? innerHeight : 1;
     target = Math.max(0, Math.min(limit(), target + event.deltaY * unit * .9));
-    if (!frame) frame = requestAnimationFrame(tick);
+    advance = tick;
+    schedule();
   }, { passive: false });
 
   document.addEventListener("click", (event) => {
@@ -73,21 +69,26 @@ export function smoothScroll(reduced: MediaQueryList) {
 
     event.preventDefault();
     stop();
-    anchor = true;
     const start = scrollY;
     const end = Math.max(0, Math.min(limit(), destination.getBoundingClientRect().top + start));
     const duration = Math.max(840, Math.min(1450, Math.abs(end - start) / 1.25));
     const started = performance.now();
     history.pushState(null, "", link.hash);
-    function glide(now: number) {
-      const t = Math.min(1, (now - started) / duration);
+    advance = (now) => {
+      const t = Math.max(0, Math.min(1, (now - started) / duration));
       window.scrollTo(0, start + (end - start) * easeOut(t));
-      if (t < 1) frame = requestAnimationFrame(glide);
-      else stop();
-    }
-    frame = requestAnimationFrame(glide);
+      if (t === 1) stop();
+    };
+    schedule();
   }, true);
 
-  for (const event of ["touchstart", "keydown", "resize"]) window.addEventListener(event, stop, { passive: true });
+  for (const event of ["pointerdown", "touchstart", "keydown", "resize", "popstate"]) {
+    window.addEventListener(event, stop, { passive: true });
+  }
   reduced.addEventListener("change", stop);
+
+  return (now: number) => {
+    advance?.(now);
+    if (advance) schedule();
+  };
 }

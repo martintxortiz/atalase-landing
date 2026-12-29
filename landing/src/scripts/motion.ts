@@ -2,35 +2,10 @@ import { smoothScroll } from "./scroll";
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const desktop = matchMedia("(min-width: 64rem)");
-smoothScroll(reduced);
-
-// Leave text intact until its entrance. Keep nested links together and preserve line breaks.
-function prepareWords(el: HTMLElement) {
-  if (reduced.matches || el.style.getPropertyValue("--gap")) return;
-  const nodes = [...el.childNodes].flatMap((node) => {
-    if (node.nodeType !== Node.TEXT_NODE) return [node];
-    return node.textContent!.split(/(\s+)/).filter(Boolean).map((text) => {
-      if (!text.trim()) return document.createTextNode(" ");
-      const word = document.createElement("span");
-      word.textContent = text;
-      return word;
-    });
-  });
-  const gap = el.classList.contains("heading") ? 60 : 14;
-  el.style.setProperty("--gap", Math.min(gap, 400 / nodes.length) + "ms");
-  let index = 0;
-  for (const node of nodes) {
-    if (node instanceof HTMLSpanElement) node.style.setProperty("--i", String(index++));
-  }
-  el.replaceChildren(...nodes);
-}
-
-document.querySelectorAll<HTMLElement>('.words[data-reveal="immediate"]').forEach(prepareWords);
 
 function reveal(entries: IntersectionObserverEntry[], observer: IntersectionObserver) {
   for (const entry of entries) {
     if (!entry.isIntersecting || entry.intersectionRatio < .12) continue;
-    if (entry.target instanceof HTMLElement && entry.target.classList.contains("words")) prepareWords(entry.target);
     entry.target.classList.add("entered");
     observer.unobserve(entry.target);
   }
@@ -38,7 +13,9 @@ function reveal(entries: IntersectionObserverEntry[], observer: IntersectionObse
 
 const entrance = new IntersectionObserver(reveal, { threshold: .12, rootMargin: "0px 0px -14% 0px" });
 const wordmark = new IntersectionObserver(reveal, { threshold: .12, rootMargin: "0px 0px -4% 0px" });
-document.querySelectorAll('[data-reveal="scroll"]').forEach((el) => entrance.observe(el));
+document.querySelectorAll('[data-reveal="scroll"]').forEach((el) => {
+  if (!el.closest("[data-feature][inert]")) entrance.observe(el);
+});
 document.querySelectorAll('[data-reveal="wordmark"]').forEach((el) => wordmark.observe(el));
 
 function showcase(track: HTMLElement) {
@@ -47,23 +24,26 @@ function showcase(track: HTMLElement) {
   let total = 0;
   const ends = slides.map((slide) => total += Number(slide.dataset.feature));
   let active = 0;
-  for (const slide of slides) {
-    slide.addEventListener("animationend", (event) => {
-      if (event.animationName === "feature-out" && slide.inert) slide.hidden = true;
+  const reveals = slides.map((slide) => slide.querySelectorAll("[data-reveal]"));
+  slides.forEach((slide, i) => {
+    // Keep every slide in the grid. Reset words only once the slide has faded out.
+    slide.addEventListener("transitionend", (event) => {
+      if (event.target === slide && event.propertyName === "opacity" && slide.inert) {
+        reveals[i].forEach((el) => el.classList.remove("entered"));
+      }
     });
-  }
+  });
 
   return (progress: number) => {
     const next = ends.findIndex((end) => progress * total < end);
     const index = next === -1 ? slides.length - 1 : next;
     if (index === active) return;
-    const previous = slides[active];
-    previous.inert = true;
-    if (reduced.matches || !desktop.matches) previous.hidden = true;
+    slides[active].inert = true;
+    reveals[active].forEach((el) => entrance.unobserve(el));
     const current = slides[index];
     current.style.setProperty("--direction", index > active ? "1" : "-1");
     current.inert = false;
-    current.hidden = false;
+    reveals[index].forEach((el) => entrance.observe(el));
     clips[active].setAttribute("aria-hidden", "true");
     clips[index].setAttribute("aria-hidden", "false");
     active = index;
@@ -140,7 +120,10 @@ watch("footer", "footer", (p, [video, logo]) => {
   move(video, -7 + 7 * p, 1.09 - .09 * p, .42 + .58 * range(p, 0, .75), "%");
   const t = range(p, .15, 1);
   move(logo, 36 - 36 * t, .98 + .02 * t);
-}, (p) => columns?.classList.toggle("entered", p >= .55));
+}, (p) => {
+  if (p >= .55) columns?.classList.add("entered");
+  else if (p === 0) columns?.classList.remove("entered");
+});
 
 // Measure untransformed document positions on layout changes, never during scrolling.
 function measure() {
@@ -161,12 +144,15 @@ function measure() {
 
 let frame = 0;
 let last = 0;
+const advanceScroll = smoothScroll(reduced, schedule);
 function schedule() {
   if (!frame) frame = requestAnimationFrame(update);
 }
 
 function update(now: number) {
   frame = 0;
+  // Sample parallax after moving the page, even when a new gesture interrupts a spring.
+  advanceScroll(now);
   const seconds = last ? Math.min((now - last) / 1000, .05) : 1 / 60;
   const y = window.scrollY;
   for (const effect of effects) {

@@ -104,7 +104,7 @@ const contactClass = "text-white underline decoration-white/40 underline-offset-
         <div class="flex flex-col items-start lg:col-span-5">
           <div class="relative grid min-h-72 w-full items-start">
             {features.map(({ title, description, weight }, index) => (
-              <div data-feature={weight} hidden={index !== 0} class="col-start-1 row-start-1 max-w-xl">
+              <div data-feature={weight} inert={index !== 0} class="col-start-1 row-start-1 max-w-xl">
                 <h3 class="font-marcellus text-[clamp(2.15rem,4vw,4rem)] leading-[1.07] tracking-[-0.03em] text-balance text-white">
                   <Words heading text={title} delay={120} />
                 </h3>

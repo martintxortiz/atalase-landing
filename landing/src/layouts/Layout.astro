@@ -28,17 +28,17 @@ const url = canonical === "/" ? SITE_URL : canonical && absoluteUrl(canonical);
 const image = absoluteUrl(imagePath);
 ---
 <!doctype html>
-<html lang="en" class="h-full bg-black antialiased">
+<html lang="en" class="h-full antialiased" style="background-color:#000;color-scheme:dark">
   <head>
     <meta charset="utf-8" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" href="/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/soft-hits.ttf" as="font" type="font/ttf" crossorigin />
     {poster && <link rel="preload" href={poster} as="image" fetchpriority="high" />}
     <title>{title}</title>
-    <meta name="theme-color" content="#000000" />
-    <meta name="color-scheme" content="dark" />
     <meta name="description" content={description} />
     <meta name="application-name" content={SITE_NAME} />
     <link rel="author" href={SITE_URL} />

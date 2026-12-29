@@ -5,18 +5,14 @@
   --press: linear(0, .292, .6396, .8418, .9369, .9767, .992, .9974, .9993, 1);
 }
 
-.top-bar[data-position="visible"] { background-color: black; }
-.top-bar[data-position="hidden"] { transform: translateY(-100%); }
+.top-bar:not([data-position="top"]) { background-color: black; }
+.top-bar[data-position="hidden"] { translate: 0 -100%; }
 .top-bar line { transform-origin: 13px 13px; }
 .top-bar [aria-expanded="true"] line:first-child { transform: rotate(45deg) translateY(4px) scaleX(.943); }
 .top-bar [aria-expanded="true"] line:last-child { transform: rotate(-45deg) translateY(-4px) scaleX(.943); }
 .navigation-panel[inert] { visibility: hidden; opacity: 0; }
 
-/* Preserve the same text antialiasing at the end of each blur transition. */
-.footer-columns > *, footer svg, .navigation-panel .mt-auto > div, .menu-actions {
-  filter: blur(0);
-}
-
+[data-feature][inert] { visibility: hidden; opacity: 0; }
 [data-clip][aria-hidden="true"] {
   opacity: 0;
   transform: scale(.985);
@@ -30,7 +26,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .top-bar {
     animation: header-in .48s var(--decelerate);
-    transition: background-color .3s var(--decelerate), transform .3s var(--decelerate);
+    transition: background-color .3s var(--decelerate), translate .3s var(--decelerate);
   }
 
   .top-bar line { transition: transform .3s var(--press); }
@@ -74,20 +70,24 @@
   }
 
   .words > span { display: inline-block; }
-  .words.heading > span { filter: blur(0); }
+  .words.heading, [data-reveal="wordmark"] { --fade-animation: blur-in; }
   .reveal-action { --rise: 18px; --scale: .97; --fade: .45s; }
   .reveal-media { --rise: 56px; --scale: .965; --fade: .6s; }
   [data-reveal="wordmark"] { --blur: 8px; --fade: .75s; }
 
   :is([data-reveal="immediate"], [data-reveal].entered):not(.words),
   :is([data-reveal="immediate"], [data-reveal].entered).words > span {
-    animation: rise .5s var(--enter) backwards, fade-in var(--fade) ease-out backwards;
+    animation: rise .5s var(--enter) backwards, var(--fade-animation, fade-in) var(--fade) ease-out backwards;
     animation-delay: calc(var(--delay, 0ms) + var(--i, 0) * var(--gap, 0ms));
   }
 
   [data-clip] { transition: opacity .36s var(--decelerate), transform .36s var(--decelerate); }
   [data-clip][aria-hidden="true"] { transition-duration: .22s; transition-timing-function: ease-in; }
-  [data-feature][inert] { pointer-events: none; animation: feature-out .18s ease-in forwards; }
+  [data-feature] { transition: opacity .18s ease-out, transform .18s ease-out; }
+  [data-feature][inert] {
+    transform: translateY(-14px);
+    transition: opacity .18s ease-in, transform .18s ease-in, visibility 0s .18s;
+  }
 
   .footer-columns > * {
     transition: opacity .65s var(--decelerate), transform .65s var(--decelerate), filter .65s var(--decelerate);
@@ -124,9 +124,9 @@
 }
 
 @keyframes fade-in {
-  from { opacity: 0; filter: blur(var(--blur, 0px)); }
+  from { opacity: 0; }
 }
 
-@keyframes feature-out {
-  to { opacity: 0; transform: translateY(-14px); }
+@keyframes blur-in {
+  from { opacity: 0; filter: blur(var(--blur)); }
 }

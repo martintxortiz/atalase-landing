@@ -7,9 +7,16 @@ interface Props {
 }
 
 const { text, heading, delay = 0, immediate } = Astro.props;
+const tokens = text.split(/(\s+)/);
+const hasLink = Astro.slots.has("default");
+const gap = Math.min(heading ? 60 : 14, 400 / (tokens.length + (hasLink ? 2 : 0)));
+let index = 0;
 ---
 <span
   class:list={["words", { heading }]}
   data-reveal={immediate ? "immediate" : "scroll"}
-  style={`--delay:${delay}ms`}
->{text.split("\n").map((line, i) => <Fragment>{i > 0 && <br />}{line}</Fragment>)}{Astro.slots.has("default") && <Fragment>{" "}<span class="whitespace-nowrap"><slot /></span></Fragment>}</span>
+  style={`--delay:${delay}ms;--gap:${gap}ms`}
+>{tokens.map((token) => (
+  token.includes("\n") ? <br /> :
+  token.trim() ? <span style={`--i:${index++}`}>{token}</span> : token
+))}{hasLink && <Fragment>{" "}<span class="whitespace-nowrap" style={`--i:${index}`}><slot /></span></Fragment>}</span>
