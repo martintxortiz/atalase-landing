@@ -27,12 +27,31 @@ const { src, poster, class: className, av1Src, mobileAv1Src, priority } = Astro.
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const videos = document.querySelectorAll<HTMLVideoElement>("video[data-poster]");
   const visible = new Set<HTMLVideoElement>();
+  const warmed = new WeakSet<HTMLVideoElement>();
+
+  function ensureWarmed(video: HTMLVideoElement) {
+    if (!video.poster && video.dataset.poster) video.poster = video.dataset.poster;
+    if (reduced.matches || warmed.has(video)) return;
+    warmed.add(video);
+    if (video.preload !== "auto") {
+      video.preload = "auto";
+      if (video.readyState === 0 && video.networkState !== video.NETWORK_LOADING) {
+        video.load();
+      }
+    }
+  }
 
   function sync(video: HTMLVideoElement) {
-    if (reduced.matches || document.hidden || !visible.has(video) || video.closest('[data-clip][aria-hidden="true"]')) {
-      video.pause();
+    if (
+      reduced.matches ||
+      document.hidden ||
+      !visible.has(video) ||
+      video.closest('[data-clip][aria-hidden="true"], [data-occluded="true"]')
+    ) {
+      if (!video.paused) video.pause();
       return;
     }
+    ensureWarmed(video);
     if (video.networkState === video.NETWORK_NO_SOURCE) video.load();
     if (video.paused) void video.play().catch(() => { /* Keep the poster if autoplay is blocked. */ });
   }
@@ -42,14 +61,10 @@ const { src, poster, class: className, av1Src, mobileAv1Src, priority } = Astro.
       if (!entry.isIntersecting) continue;
       const video = entry.target as HTMLVideoElement;
       warm.unobserve(video);
-      video.poster = video.dataset.poster!;
-      if (!reduced.matches) {
-        video.preload = "auto";
-        video.load();
-      }
+      ensureWarmed(video);
       sync(video);
     }
-  }, { rootMargin: "320px 0px" });
+  }, { rootMargin: "1000px 0px" });
 
   const playback = new IntersectionObserver((entries) => {
     for (const entry of entries) {
@@ -61,14 +76,18 @@ const { src, poster, class: className, av1Src, mobileAv1Src, priority } = Astro.
   }, { threshold: [0.001, 0.05] });
 
   for (const video of videos) {
-    if (!video.autoplay) warm.observe(video);
+    if (video.autoplay) warmed.add(video);
+    else warm.observe(video);
     playback.observe(video);
   }
   document.addEventListener("visibilitychange", () => visible.forEach(sync));
   document.addEventListener("featurechange", () => visible.forEach(sync));
   reduced.addEventListener("change", () => {
     for (const video of videos) {
-      if (video.poster) video.load();
+      if (!reduced.matches && video.poster && video.readyState === 0) {
+        warmed.delete(video);
+        ensureWarmed(video);
+      }
       sync(video);
     }
   });

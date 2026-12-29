@@ -1,0 +1,115 @@
+---
+import LoopVideo from "./LoopVideo.astro";
+import Words from "./Words.astro";
+
+interface Feature {
+  clip: string;
+  title: string;
+  text: string;
+  /** Puts the text next to the clip on wide screens. The clip is cropped to stay readable. */
+  side?: "left" | "right";
+  /** Pixel sizes of the clip and its phone crop. */
+  size: string;
+  phoneSize: string;
+  note?: string;
+  levels?: { name: string; text: string; color: string; shape: string }[];
+}
+
+const features: Feature[] = [
+  {
+    clip: "dashboard",
+    title: "Your whole stand on one screen",
+    text: "In this simulated static fire, the engine burns at 1.9 kN and then shuts down. The drawing shows every valve, tank level and pressure as it changes, and you can hover over a chart to read an exact value.",
+    note: "All clips on this page use simulated data and play at 1.2 times real speed.",
+    size: "1720 / 1060",
+    phoneSize: "800 / 590",
+  },
+  {
+    clip: "alerts",
+    title: "Know when something is wrong",
+    text: "Here the pressure in the oxygen tank keeps rising. The operator opens the vent valve on the drawing, the pressure drops and the alerts clear.",
+    size: "1720 / 1060",
+    phoneSize: "640 / 552",
+    // The same marks and colors as the event list in the app.
+    levels: [
+      { name: "Info", text: "Something happened, like the tanks reaching 35 bar.", color: "#a3a3a3", shape: "M6 1a5 5 0 1 0 0 10A5 5 0 1 0 6 1" },
+      { name: "Warning", text: "The oxygen tank went above 37 bar.", color: "#facc15", shape: "M6 1l5.5 10H.5z" },
+      { name: "Critical", text: "It went above 40 bar.", color: "#fb4b4e", shape: "M6 0l6 6-6 6-6-6z" },
+    ],
+  },
+  {
+    clip: "edit",
+    title: "Change the drawing yourself",
+    text: "Drag a part onto the drawing and it snaps into line with the others. Name it, pick a channel, and it shows live data. Here we add a thrust reading above the engine.",
+    side: "left",
+    size: "1300 / 920",
+    phoneSize: "1040 / 800",
+  },
+  {
+    clip: "grid",
+    title: "Lay out your charts",
+    text: "Drag a chart onto another to swap them, or drag the edge of a row to resize it. Click a name in a legend to hide its curve.",
+    size: "1720 / 1060",
+    phoneSize: "1100 / 890",
+  },
+  {
+    clip: "channels",
+    title: "Find a channel and plot it",
+    text: "Search for a channel and drag it into the grid to get a new chart. Drag another onto the same chart to compare them, like the oxygen and fuel pressures here.",
+    side: "right",
+    size: "1000 / 750",
+    phoneSize: "664 / 480",
+  },
+];
+---
+{/* Wide clips never get taller than the screen, so all of the app stays in view. */}
+<div class="mx-auto grid max-w-[112rem] gap-32 px-6 pb-28 sm:px-10 lg:gap-64 lg:pb-40">
+  {features.map(({ clip, title, text, side, size, phoneSize, note, levels }) => (
+    <section
+      aria-labelledby={`praxis-${clip}`}
+      class:list={["grid grid-cols-[minmax(0,1fr)] gap-10", side ? "lg:grid-cols-12 lg:items-center lg:gap-16" : "lg:gap-16"]}
+    >
+      <div class:list={[
+        side ? "lg:col-span-4" : "grid lg:grid-cols-12 lg:items-end lg:gap-12",
+        side === "right" && "lg:order-last",
+      ]}>
+        <h2
+          id={`praxis-${clip}`}
+          class:list={[
+            "font-marcellus text-[clamp(2.25rem,4.2vw,4.5rem)] leading-[1.07] tracking-[-0.035em] text-balance",
+            side ? "lg:text-[clamp(2.15rem,3.4vw,3.75rem)]" : "lg:col-span-7",
+          ]}
+        >
+          <Words heading text={title} />
+        </h2>
+        <p class:list={["mt-6 max-w-[46ch] text-lg leading-relaxed text-pretty text-neutral-300", side ? "lg:mt-9" : "lg:col-span-5 lg:mt-0"]}>
+          <Words delay={120} text={text} />
+        </p>
+      </div>
+      <div class:list={[side && "lg:col-span-8"]}>
+        <div data-reveal="scroll" class="reveal-media">
+          <div class="-mx-6 sm:hidden" style={`aspect-ratio:${phoneSize}`}>
+            <LoopVideo src={`/media/praxis-${clip}-phone.webm`} poster={`/media/praxis-${clip}-phone.webp`} class="size-full" />
+          </div>
+          <div class="mx-auto hidden sm:block" style={`aspect-ratio:${size};max-width:calc(100svh * ${size})`}>
+            <LoopVideo src={`/media/praxis-${clip}.webm`} poster={`/media/praxis-${clip}.webp`} class="size-full" />
+          </div>
+        </div>
+        {note && <p class="mt-5 text-sm leading-relaxed text-neutral-400">{note}</p>}
+        {levels && (
+          <dl class="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-10 lg:mt-12">
+            {levels.map((level) => (
+              <div>
+                <dt class="flex items-center gap-3 text-lg">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill={level.color} aria-hidden="true"><path d={level.shape} /></svg>
+                  {level.name}
+                </dt>
+                <dd class="mt-2 max-w-[36ch] leading-relaxed text-pretty text-neutral-300">{level.text}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </section>
+  ))}
+</div>

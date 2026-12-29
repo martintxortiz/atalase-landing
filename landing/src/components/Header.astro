@@ -86,16 +86,30 @@ const actions = [
   }
 
   function onScroll() {
-    const limit = document.documentElement.scrollHeight - innerHeight;
+    const limit = Math.max(0, document.documentElement.scrollHeight - innerHeight);
     const current = Math.max(0, Math.min(scrollY, limit));
-    if (current <= 8) position = "top";
-    else if (previous === undefined) position = "visible";
-    else if (Math.abs(current - previous) < 6) return;
-    else position = current > previous ? "hidden" : "visible";
-    previous = current;
+    if (current <= 8) {
+      position = "top";
+      previous = current;
+    } else if (previous === undefined || current <= 80) {
+      position = "visible";
+      previous = current;
+    } else {
+      const delta = current - previous;
+      if (delta > 12) {
+        position = "hidden";
+        previous = current;
+      } else if (delta < -10) {
+        position = "visible";
+        previous = current;
+      } else {
+        return;
+      }
+    }
     updateHeader();
   }
 
+  onScroll();
   window.addEventListener("pageshow", onScroll);
   window.addEventListener("scroll", onScroll, { passive: true });
   header.addEventListener("focusin", (event) => {
