@@ -91,12 +91,16 @@ const actions = [
     if (current <= 8) {
       position = "top";
       previous = current;
-    } else if (previous === undefined || current <= 80) {
+    } else if (previous === undefined) {
       position = "visible";
       previous = current;
     } else {
       const delta = current - previous;
-      if (delta > 12) {
+      if (current <= 80 && delta >= 0 && position === "top") {
+        previous = current;
+        return;
+      }
+      if (delta > 12 && current > 80) {
         position = "hidden";
         previous = current;
       } else if (delta < -10) {

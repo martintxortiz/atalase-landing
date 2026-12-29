@@ -3,21 +3,15 @@ import { CONTACT_URL } from "@/lib/site";
 import Words from "./Words.astro";
 ---
 <section id="contact" class="relative z-10 flex min-h-[78svh] flex-col items-center justify-center bg-black px-6 py-28 text-center font-sans sm:py-32 lg:min-h-[115svh] lg:py-64">
-  <div class="parallax">
-    <h2 class="font-marcellus text-[clamp(2.5rem,5vw,5.5rem)] leading-[1.07] tracking-[-0.035em] text-balance">
-      <Words heading text="What are you building?" />
-    </h2>
-  </div>
-  <div class="parallax">
-    <p class="mt-9 max-w-[42ch] text-[clamp(1.125rem,1.4vw,1.375rem)] leading-relaxed text-pretty text-neutral-300">
-      <Words delay={180} text="Tell us what you want to test and how you do it today." />
-    </p>
-  </div>
-  <div class="parallax">
-    <div class="reveal-action" data-reveal="scroll" style="--delay:320ms">
-      <a href={CONTACT_URL} class="tactile action mt-12 inline-flex! justify-center! bg-white px-10! py-3 text-black transition-colors duration-150 hover:bg-neutral-200 sm:px-13.5!">
-        Contact Atalase
-      </a>
-    </div>
+  <h2 class="font-marcellus text-[clamp(2.5rem,5vw,5.5rem)] leading-[1.07] tracking-[-0.035em] text-balance">
+    <Words heading text="What are you building?" />
+  </h2>
+  <p class="mt-9 max-w-[42ch] text-[clamp(1.125rem,1.4vw,1.375rem)] leading-relaxed text-pretty text-neutral-300">
+    <Words delay={120} text="Tell us what you want to test and how you do it today." />
+  </p>
+  <div class="reveal-action" data-reveal="scroll" style="--delay:220ms">
+    <a href={CONTACT_URL} class="tactile action mt-12 inline-flex! justify-center! bg-white px-10! py-3 text-black transition-colors duration-150 hover:bg-neutral-200 sm:px-13.5!">
+      Contact Atalase
+    </a>
   </div>
 </section>

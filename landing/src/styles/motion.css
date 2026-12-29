@@ -27,11 +27,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .parallax {
-    will-change: transform;
-    backface-visibility: hidden;
-  }
-
   .top-bar {
     will-change: transform;
     animation: header-in .4s var(--decelerate);
@@ -60,11 +55,9 @@
   }
 
   .tactile:active { transform: scale(var(--tap, .96)); }
-  .card-video {
-    will-change: transform;
-    transition: transform .45s var(--decelerate);
-  }
+  .card-video { transition: transform .45s var(--decelerate); }
   [data-card] a:is(:hover, :focus-visible, :active) .card-video { transform: scale3d(1.015, 1.015, 1); }
+
   .hero-entrance {
     animation: hero-in .8s var(--decelerate);
     animation-delay: -16ms;
@@ -72,38 +65,34 @@
 
   .words {
     display: block;
-    --rise: .75em;
+    --rise: 14px;
     --fade: .45s;
   }
 
   .words.heading {
-    --rise: .55em;
+    --rise: 18px;
     --fade: .5s;
   }
 
-  .words > span { display: inline-block; }
-  .reveal-action { --rise: 16px; --scale: .98; --fade: .42s; }
-  .reveal-media { --rise: 40px; --scale: .98; --fade: .55s; }
-  [data-reveal="wordmark"] { --rise: 20px; --fade: .65s; }
+  .reveal-action { --rise: 12px; --fade: .4s; }
+  .reveal-media { --rise: 20px; --fade: .5s; }
+  [data-reveal="wordmark"] { --rise: 16px; --fade: .6s; }
 
-  :is([data-reveal="immediate"], [data-reveal].entered):not(.words),
-  :is([data-reveal="immediate"], [data-reveal].entered).words > span {
+  :is([data-reveal="immediate"], [data-reveal].entered) {
     animation: rise .5s var(--enter) backwards, fade-in var(--fade) ease-out backwards;
-    animation-delay: calc(var(--delay, 0ms) + var(--i, 0) * var(--gap, 0ms));
+    animation-delay: var(--delay, 0ms);
   }
 
   [data-clip] {
-    will-change: opacity, transform;
     transition: opacity .36s var(--decelerate), transform .36s var(--decelerate);
   }
   [data-clip][aria-hidden="true"] { transition-duration: .22s; transition-timing-function: ease-in; }
 
   [data-feature] {
-    will-change: opacity, transform;
     transition: opacity .2s ease-out, transform .2s ease-out;
   }
   [data-feature]:not([data-active="true"]) {
-    transform: translate3d(0, calc(-14px * var(--direction, 1)), 0);
+    transform: translate3d(0, calc(-12px * var(--direction, 1)), 0);
   }
   [data-feature][data-active="true"] {
     opacity: 1;
@@ -113,7 +102,7 @@
   }
 
   .footer-columns > * {
-    transition: opacity .55s var(--decelerate), transform .55s var(--decelerate);
+    transition: opacity .5s var(--decelerate), transform .5s var(--decelerate);
     transition-delay: var(--delay, 0ms);
   }
 
@@ -121,9 +110,54 @@
     [data-reveal="scroll"]:not(.entered), [data-reveal="wordmark"]:not(.entered) { opacity: 0; }
     .footer-columns:not(.entered):not(:focus-within) > * {
       opacity: 0;
-      transform: translate3d(0, 16px, 0);
+      transform: translate3d(0, 14px, 0);
       transition-duration: .2s;
       transition-delay: 0s;
+    }
+  }
+
+  /* Compositor-thread scroll-driven media depth (zero JS scroll lag). */
+  @supports (animation-timeline: view()) {
+    .landing {
+      view-timeline-name: --hero;
+    }
+
+    .hero-bg {
+      animation: hero-scroll linear both;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+
+    [data-card] {
+      view-timeline-name: --card;
+    }
+
+    .card-parallax {
+      animation: card-scroll linear both;
+      animation-timeline: --card;
+      animation-range: cover 0% cover 100%;
+    }
+
+    @media (width >= 64rem) {
+      [data-audience] {
+        view-timeline-name: --audience;
+      }
+
+      .audience-stage {
+        animation: audience-scroll linear both;
+        animation-timeline: --audience;
+        animation-range: contain 12% contain 100%;
+      }
+    }
+
+    footer {
+      view-timeline-name: --footer;
+    }
+
+    .footer-bg {
+      animation: footer-scroll linear both;
+      animation-timeline: --footer;
+      animation-range: entry 0% entry 100%;
     }
   }
 }
@@ -141,9 +175,29 @@
 }
 
 @keyframes rise {
-  from { transform: translate3d(0, calc(var(--rise, 0px) * var(--direction, 1)), 0) scale3d(var(--scale, 1), var(--scale, 1), 1); }
+  from { transform: translate3d(0, var(--rise, 0px), 0); }
 }
 
 @keyframes fade-in {
   from { opacity: 0; }
+}
+
+@keyframes hero-scroll {
+  from { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); opacity: 1; }
+  to { transform: translate3d(0, 10%, 0) scale3d(1.05, 1.05, 1); opacity: .45; }
+}
+
+@keyframes card-scroll {
+  from { transform: translate3d(0, -4%, 0); }
+  to { transform: translate3d(0, 4%, 0); }
+}
+
+@keyframes audience-scroll {
+  from { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); opacity: 1; }
+  to { transform: translate3d(0, -24px, 0) scale3d(.96, .96, 1); opacity: .25; }
+}
+
+@keyframes footer-scroll {
+  from { transform: translate3d(0, -6%, 0) scale3d(1.06, 1.06, 1); opacity: .45; }
+  to { transform: translate3d(0, 0, 0) scale3d(1, 1, 1); opacity: 1; }
 }

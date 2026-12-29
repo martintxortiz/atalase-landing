@@ -165,11 +165,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .parallax {
-    transform: none !important;
-    opacity: 1 !important;
-  }
-
   .hero-copy {
     transition: none;
   }

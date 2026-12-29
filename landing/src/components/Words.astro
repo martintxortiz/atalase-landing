@@ -7,17 +7,10 @@ interface Props {
 }
 
 const { text, heading, delay = 0, immediate } = Astro.props;
-const hasSlot = Astro.slots.has("default");
-let index = 0;
-const lines = text.split("\n").map((line) =>
-  line.split(/\s+/).filter(Boolean).map((word) => ({ word, i: index++ }))
-);
-const total = index + (hasSlot ? 1 : 0);
-const gap = Math.min(heading ? 50 : 14, total > 0 ? 240 / total : 0);
-const gapCss = Number(gap.toFixed(2)) + "ms";
+const lines = text.split("\n");
 ---
 <span
   class:list={["words", { heading }]}
   data-reveal={immediate ? "immediate" : "scroll"}
-  style={`--delay:${delay}ms;--gap:${gapCss}`}
->{lines.map((words, lineIdx) => <Fragment>{lineIdx > 0 && <br />}{words.map(({ word, i }, wordIdx) => <Fragment>{wordIdx > 0 && " "}<span style={`--i:${i}`}>{word}</span></Fragment>)}</Fragment>)}{hasSlot && <Fragment>{" "}<span class="whitespace-nowrap" style={`--i:${index}`}><slot /></span></Fragment>}</span>
+  style={`--delay:${delay}ms`}
+>{lines.map((line, i) => <Fragment>{i > 0 && <br />}{line}</Fragment>)}{Astro.slots.has("default") && <Fragment>{" "}<span class="whitespace-nowrap"><slot /></span></Fragment>}</span>
