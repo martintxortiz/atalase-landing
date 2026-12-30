@@ -1,19 +1,16 @@
 ---
-import { Picture } from "astro:assets";
-import schematic from "@/assets/praxis-app-schematic.png";
-import charts from "@/assets/praxis-app-charts.png";
 import { PRAXIS_URL } from "@/lib/site";
 import LoopVideo from "./LoopVideo.astro";
 import Words from "./Words.astro";
 
-const screenshots = [
+const previews = [
   {
-    src: schematic,
-    alt: "Praxis in a browser with simulated data: a live schematic of a static fire stand with oxygen, ethanol and nitrogen tanks feeding an engine, and charts of tank pressure, engine pressure and thrust below it.",
+    clip: "praxis-dashboard-v2",
+    label: "Praxis in a browser with simulated data: a live schematic of a static fire stand with oxygen, ethanol and nitrogen tanks feeding an engine, and charts of tank pressure, engine pressure and thrust below it.",
   },
   {
-    src: charts,
-    alt: "Praxis in a browser with simulated data: nine live charts from a static fire test, with pressures, temperatures, tank levels and vibration.",
+    clip: "praxis-grid-v2",
+    label: "Praxis in a browser with simulated data: nine live charts from a static fire test, with pressures, temperatures, tank levels and vibration.",
   },
 ];
 
@@ -58,17 +55,11 @@ const contactClass = "text-white underline decoration-white/40 underline-offset-
     </div>
   </div>
   <div class="mx-auto grid max-w-[112rem] gap-10 px-6 pb-28 sm:grid-cols-2 sm:gap-6 sm:px-10 lg:pb-56">
-    {screenshots.map(({ src, alt }, index) => (
+    {previews.map(({ clip, label }, index) => (
       <div data-reveal="scroll" class="reveal-media" style={`--delay:${120 * index}ms`}>
-        <Picture
-          src={src}
-          alt={alt}
-          formats={["avif"]}
-          fallbackFormat="webp"
-          widths={[384, 640, 750, 828, 1080, 1200, src.width]}
-          sizes="(max-width: 40rem) 95vw, (max-width: 112rem) 48vw, 53rem"
-          class="w-full"
-        />
+        <div role="img" aria-label={label} class="w-full" style="aspect-ratio:1720 / 1060">
+          <LoopVideo src={`/media/${clip}.webm`} poster={`/media/${clip}.webp`} class="size-full object-contain" />
+        </div>
       </div>
     ))}
   </div>

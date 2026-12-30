@@ -2,114 +2,224 @@
 import LoopVideo from "./LoopVideo.astro";
 import Words from "./Words.astro";
 
-interface Feature {
+interface ClipSpec {
+  id: string;
   clip: string;
   title: string;
   text: string;
-  /** Puts the text next to the clip on wide screens. The clip is cropped to stay readable. */
-  side?: "left" | "right";
-  /** Pixel sizes of the clip and its phone crop. */
   size: string;
   phoneSize: string;
-  note?: string;
-  levels?: { name: string; text: string; color: string; shape: string }[];
 }
 
-const features: Feature[] = [
+const VER = "v2";
+
+const dashboard: ClipSpec = {
+  id: "dashboard",
+  clip: "dashboard",
+  title: "Your whole stand on one screen",
+  text: "In this simulated static fire, the engine burns at 1.9 kN and then shuts down. The schematic tracks every valve, tank level and pressure in real time, and hovering over a chart reads the exact sample.",
+  size: "1720 / 1060",
+  phoneSize: "800 / 588",
+};
+
+const timeline: ClipSpec & { points: { title: string; text: string }[] } = {
+  id: "timeline",
+  clip: "timeline",
+  title: "Replay any moment of a test",
+  text: "Pause live telemetry and scrub back through recorded data. Every valve, reading and chart moves together across the schematic.",
+  size: "1720 / 1060",
+  phoneSize: "840 / 598",
+  points: [
+    { title: "Scrub and zoom", text: "Drag across the ruler to move the playhead, or Shift-drag to zoom into ignition." },
+    { title: "Playback speed", text: "Replay recorded burns at variable speed and return to live data in one click." },
+    { title: "Mission clock", text: "Switch the ruler and timestamps between UTC, local time and Mission T0." },
+  ],
+};
+
+const buildPair: ClipSpec[] = [
   {
-    clip: "dashboard",
-    title: "Your whole stand on one screen",
-    text: "In this simulated static fire, the engine burns at 1.9 kN and then shuts down. The drawing shows every valve, tank level and pressure as it changes, and you can hover over a chart to read an exact value.",
-    note: "All clips on this page use simulated data and play at 1.2 times real speed.",
-    size: "1720 / 1060",
-    phoneSize: "800 / 590",
-  },
-  {
-    clip: "alerts",
-    title: "Know when something is wrong",
-    text: "Here the pressure in the oxygen tank keeps rising. The operator opens the vent valve on the drawing, the pressure drops and the alerts clear.",
-    size: "1720 / 1060",
-    phoneSize: "640 / 552",
-    // The same marks and colors as the event list in the app.
-    levels: [
-      { name: "Info", text: "Something happened, like the tanks reaching 35 bar.", color: "#a3a3a3", shape: "M6 1a5 5 0 1 0 0 10A5 5 0 1 0 6 1" },
-      { name: "Warning", text: "The oxygen tank went above 37 bar.", color: "#facc15", shape: "M6 1l5.5 10H.5z" },
-      { name: "Critical", text: "It went above 40 bar.", color: "#fb4b4e", shape: "M6 0l6 6-6 6-6-6z" },
-    ],
-  },
-  {
+    id: "edit",
     clip: "edit",
     title: "Change the drawing yourself",
-    text: "Drag a part onto the drawing and it snaps into line with the others. Name it, pick a channel, and it shows live data. Here we add a thrust reading above the engine.",
-    side: "left",
-    size: "1300 / 920",
-    phoneSize: "1040 / 800",
+    text: "Drag parts onto the schematic, align them with snap guides, bind a channel, and scrub any numeric field horizontally to adjust layout live.",
+    size: "1420 / 876",
+    phoneSize: "800 / 614",
   },
   {
-    clip: "grid",
-    title: "Lay out your charts",
-    text: "Drag a chart onto another to swap them, or drag the edge of a row to resize it. Click a name in a legend to hide its curve.",
-    size: "1720 / 1060",
-    phoneSize: "1100 / 890",
-  },
-  {
+    id: "channels",
     clip: "channels",
-    title: "Find a channel and plot it",
-    text: "Search for a channel and drag it into the grid to get a new chart. Drag another onto the same chart to compare them, like the oxygen and fuel pressures here.",
-    side: "right",
-    size: "1000 / 750",
-    phoneSize: "664 / 480",
+    title: "Inspect channels and latency",
+    text: "Search channels, open the details panel to inspect rate, clock offset and four-stage latency, then drag curves straight onto a chart to compare them.",
+    size: "1360 / 838",
+    phoneSize: "760 / 578",
   },
 ];
+
+const alerts: ClipSpec & { levels: { name: string; text: string; color: string; shape: string }[] } = {
+  id: "alerts",
+  clip: "alerts",
+  title: "Know when something is wrong",
+  text: "Oxygen tank pressure rises past 37 bar and then 40 bar. The operator opens the vent valve directly on the schematic, pressure drops and both alerts clear.",
+  size: "1720 / 1060",
+  phoneSize: "760 / 644",
+  levels: [
+    { name: "Info", text: "Routine events, such as tanks reaching 35 bar or the igniter arming.", color: "#a3a3a3", shape: "M6 1a5 5 0 1 0 0 10A5 5 0 1 0 6 1" },
+    { name: "Warning", text: "Oxygen tank pressure crossed 37 bar.", color: "#facc15", shape: "M6 1l5.5 10H.5z" },
+    { name: "Critical", text: "Oxygen tank pressure crossed 40 bar.", color: "#fb4b4e", shape: "M6 0l6 6-6 6-6-6z" },
+  ],
+};
+
+const opsPair: ClipSpec[] = [
+  {
+    id: "grid",
+    clip: "grid",
+    title: "Lay out your charts",
+    text: "Inspect nine live telemetry charts at once, toggle curves from the legend, drag tiles to swap them, and resize rows to fit the test.",
+    size: "1720 / 1060",
+    phoneSize: "800 / 648",
+  },
+  {
+    id: "settings",
+    clip: "settings",
+    title: "Access keys, data and archive",
+    text: "Add operators, issue one-time device API keys, track recorded storage by device, and restore archived workspaces or hardware.",
+    size: "1360 / 838",
+    phoneSize: "800 / 538",
+  },
+];
+
+const mediaUrl = (clip: string, ext: "webm" | "webp") => `/media/praxis-${clip}-${VER}.${ext}`;
 ---
-{/* Wide clips never get taller than the screen, so all of the app stays in view. */}
-<div class="mx-auto grid max-w-[112rem] gap-32 px-6 pb-28 sm:px-10 lg:gap-64 lg:pb-40">
-  {features.map(({ clip, title, text, side, size, phoneSize, note, levels }) => (
-    <section
-      aria-labelledby={`praxis-${clip}`}
-      class:list={["grid grid-cols-[minmax(0,1fr)] gap-10", side ? "lg:grid-cols-12 lg:items-center lg:gap-16" : "lg:gap-16"]}
-    >
-      <div class:list={[
-        side ? "lg:col-span-4" : "grid lg:grid-cols-12 lg:items-end lg:gap-12",
-        side === "right" && "lg:order-last",
-      ]}>
-        <h2
-          id={`praxis-${clip}`}
-          class:list={[
-            "font-marcellus text-[clamp(2.25rem,4.2vw,4.5rem)] leading-[1.07] tracking-[-0.035em] text-balance",
-            side ? "lg:text-[clamp(2.15rem,3.4vw,3.75rem)]" : "lg:col-span-7",
-          ]}
-        >
-          <Words heading text={title} />
-        </h2>
-        <p class:list={["mt-6 max-w-[46ch] text-lg leading-relaxed text-pretty text-neutral-300", side ? "lg:mt-9" : "lg:col-span-5 lg:mt-0"]}>
-          <Words delay={120} text={text} />
-        </p>
+<div class="mx-auto grid max-w-[112rem] gap-28 px-6 pb-28 sm:px-10 lg:gap-48 lg:pb-40">
+  {/* 1. Full-width flagship schematic */}
+  <section aria-labelledby={`praxis-${dashboard.id}`} class="grid grid-cols-[minmax(0,1fr)] gap-10 lg:gap-14">
+    <div class="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
+      <h2 id={`praxis-${dashboard.id}`} class="font-marcellus text-[clamp(2.25rem,4.2vw,4.5rem)] leading-[1.07] tracking-[-0.035em] text-balance lg:col-span-7">
+        <Words heading text={dashboard.title} />
+      </h2>
+      <p class="max-w-[46ch] text-lg leading-relaxed text-pretty text-neutral-300 lg:col-span-5">
+        <Words delay={120} text={dashboard.text} />
+      </p>
+    </div>
+    <div>
+      <div data-reveal="scroll" class="reveal-media">
+        <div class="-mx-6 sm:hidden" style={`aspect-ratio:${dashboard.phoneSize}`}>
+          <LoopVideo src={mediaUrl(`${dashboard.clip}-phone`, "webm")} poster={mediaUrl(`${dashboard.clip}-phone`, "webp")} class="size-full" />
+        </div>
+        <div class="mx-auto hidden sm:block" style={`aspect-ratio:${dashboard.size};max-width:calc(100svh * ${dashboard.size})`}>
+          <LoopVideo src={mediaUrl(dashboard.clip, "webm")} poster={mediaUrl(dashboard.clip, "webp")} class="size-full" />
+        </div>
       </div>
-      <div class:list={[side && "lg:col-span-8"]}>
-        <div data-reveal="scroll" class="reveal-media">
-          <div class="-mx-6 sm:hidden" style={`aspect-ratio:${phoneSize}`}>
-            <LoopVideo src={`/media/praxis-${clip}-phone.webm`} poster={`/media/praxis-${clip}-phone.webp`} class="size-full" />
+      <p class="mt-5 text-sm leading-relaxed text-neutral-400">
+        All clips on this page use simulated data and play slightly faster than real time.
+      </p>
+    </div>
+  </section>
+
+  {/* 2. Asymmetric split: Timeline text left, wide video right */}
+  <section aria-labelledby={`praxis-${timeline.id}`} class="grid grid-cols-[minmax(0,1fr)] gap-10 border-t border-white/10 pt-20 lg:grid-cols-12 lg:items-center lg:gap-14 lg:pt-28">
+    <div class="lg:col-span-4">
+      <h2 id={`praxis-${timeline.id}`} class="font-marcellus text-[clamp(2.15rem,3.6vw,3.75rem)] leading-[1.07] tracking-[-0.035em] text-balance">
+        <Words heading text={timeline.title} />
+      </h2>
+      <p class="mt-6 max-w-[42ch] text-lg leading-relaxed text-pretty text-neutral-300 lg:mt-8">
+        <Words delay={120} text={timeline.text} />
+      </p>
+      <dl class="mt-8 grid gap-5 border-t border-white/10 pt-6">
+        {timeline.points.map((point) => (
+          <div>
+            <dt class="text-sm font-medium text-white">{point.title}</dt>
+            <dd class="mt-1 text-sm leading-relaxed text-pretty text-neutral-400">{point.text}</dd>
           </div>
-          <div class="mx-auto hidden sm:block" style={`aspect-ratio:${size};max-width:calc(100svh * ${size})`}>
-            <LoopVideo src={`/media/praxis-${clip}.webm`} poster={`/media/praxis-${clip}.webp`} class="size-full" />
+        ))}
+      </dl>
+    </div>
+    <div class="lg:col-span-8">
+      <div data-reveal="scroll" class="reveal-media">
+        <div class="-mx-6 sm:hidden" style={`aspect-ratio:${timeline.phoneSize}`}>
+          <LoopVideo src={mediaUrl(`${timeline.clip}-phone`, "webm")} poster={mediaUrl(`${timeline.clip}-phone`, "webp")} class="size-full" />
+        </div>
+        <div class="hidden sm:block" style={`aspect-ratio:${timeline.size}`}>
+          <LoopVideo src={mediaUrl(timeline.clip, "webm")} poster={mediaUrl(timeline.clip, "webp")} class="size-full" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* 3. Side-by-side pair: Edit mode + Channels and latency */}
+  <section aria-label="Editing and channels" class="grid grid-cols-[minmax(0,1fr)] gap-16 border-t border-white/10 pt-20 lg:grid-cols-2 lg:gap-10 lg:pt-28">
+    {buildPair.map((item, index) => (
+      <article aria-labelledby={`praxis-${item.id}`} class="flex flex-col">
+        <div data-reveal="scroll" class="reveal-media" style={`--delay:${100 * index}ms`}>
+          <div class="-mx-6 sm:hidden" style={`aspect-ratio:${item.phoneSize}`}>
+            <LoopVideo src={mediaUrl(`${item.clip}-phone`, "webm")} poster={mediaUrl(`${item.clip}-phone`, "webp")} class="size-full" />
+          </div>
+          <div class="hidden sm:block" style={`aspect-ratio:${item.size}`}>
+            <LoopVideo src={mediaUrl(item.clip, "webm")} poster={mediaUrl(item.clip, "webp")} class="size-full" />
           </div>
         </div>
-        {note && <p class="mt-5 text-sm leading-relaxed text-neutral-400">{note}</p>}
-        {levels && (
-          <dl class="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-10 lg:mt-12">
-            {levels.map((level) => (
-              <div>
-                <dt class="flex items-center gap-3 text-lg">
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill={level.color} aria-hidden="true"><path d={level.shape} /></svg>
-                  {level.name}
-                </dt>
-                <dd class="mt-2 max-w-[36ch] leading-relaxed text-pretty text-neutral-300">{level.text}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
+        <h2 id={`praxis-${item.id}`} class="mt-8 font-marcellus text-[clamp(1.9rem,2.8vw,2.75rem)] leading-[1.1] tracking-[-0.03em] text-balance">
+          <Words heading text={item.title} />
+        </h2>
+        <p class="mt-4 max-w-[48ch] text-base leading-relaxed text-pretty text-neutral-300 sm:text-lg">
+          <Words delay={120} text={item.text} />
+        </p>
+      </article>
+    ))}
+  </section>
+
+  {/* 4. Full-width Alerts with severity legend */}
+  <section aria-labelledby={`praxis-${alerts.id}`} class="grid grid-cols-[minmax(0,1fr)] gap-10 border-t border-white/10 pt-20 lg:gap-14 lg:pt-28">
+    <div class="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-12">
+      <h2 id={`praxis-${alerts.id}`} class="font-marcellus text-[clamp(2.25rem,4.2vw,4.5rem)] leading-[1.07] tracking-[-0.035em] text-balance lg:col-span-7">
+        <Words heading text={alerts.title} />
+      </h2>
+      <p class="max-w-[46ch] text-lg leading-relaxed text-pretty text-neutral-300 lg:col-span-5">
+        <Words delay={120} text={alerts.text} />
+      </p>
+    </div>
+    <div>
+      <div data-reveal="scroll" class="reveal-media">
+        <div class="-mx-6 sm:hidden" style={`aspect-ratio:${alerts.phoneSize}`}>
+          <LoopVideo src={mediaUrl(`${alerts.clip}-phone`, "webm")} poster={mediaUrl(`${alerts.clip}-phone`, "webp")} class="size-full" />
+        </div>
+        <div class="mx-auto hidden sm:block" style={`aspect-ratio:${alerts.size};max-width:calc(100svh * ${alerts.size})`}>
+          <LoopVideo src={mediaUrl(alerts.clip, "webm")} poster={mediaUrl(alerts.clip, "webp")} class="size-full" />
+        </div>
       </div>
-    </section>
-  ))}
+      <dl class="mt-10 grid gap-8 sm:grid-cols-3 sm:gap-10 lg:mt-12">
+        {alerts.levels.map((level) => (
+          <div>
+            <dt class="flex items-center gap-3 text-lg">
+              <svg width="12" height="12" viewBox="0 0 12 12" fill={level.color} aria-hidden="true"><path d={level.shape} /></svg>
+              {level.name}
+            </dt>
+            <dd class="mt-2 max-w-[36ch] leading-relaxed text-pretty text-neutral-300">{level.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  {/* 5. Side-by-side pair: Chart grid + Settings and data management */}
+  <section aria-label="Charts and administration" class="grid grid-cols-[minmax(0,1fr)] gap-16 border-t border-white/10 pt-20 lg:grid-cols-2 lg:gap-10 lg:pt-28">
+    {opsPair.map((item, index) => (
+      <article aria-labelledby={`praxis-${item.id}`} class="flex flex-col">
+        <div data-reveal="scroll" class="reveal-media" style={`--delay:${100 * index}ms`}>
+          <div class="-mx-6 sm:hidden" style={`aspect-ratio:${item.phoneSize}`}>
+            <LoopVideo src={mediaUrl(`${item.clip}-phone`, "webm")} poster={mediaUrl(`${item.clip}-phone`, "webp")} class="size-full" />
+          </div>
+          <div class="hidden sm:block" style={`aspect-ratio:${item.size}`}>
+            <LoopVideo src={mediaUrl(item.clip, "webm")} poster={mediaUrl(item.clip, "webp")} class="size-full" />
+          </div>
+        </div>
+        <h2 id={`praxis-${item.id}`} class="mt-8 font-marcellus text-[clamp(1.9rem,2.8vw,2.75rem)] leading-[1.1] tracking-[-0.03em] text-balance">
+          <Words heading text={item.title} />
+        </h2>
+        <p class="mt-4 max-w-[48ch] text-base leading-relaxed text-pretty text-neutral-300 sm:text-lg">
+          <Words delay={120} text={item.text} />
+        </p>
+      </article>
+    ))}
+  </section>
 </div>
